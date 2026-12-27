@@ -17,7 +17,7 @@ os.environ.setdefault('OMP_NUM_THREADS', '1'); HERE = os.path.dirname(os.path.ab
 import numpy as np, cv2; from PIL import Image, ImageDraw, ImageFont; from scipy import ndimage as nd
 import stand_lib as R
 
-ORDER = ('coatback', 'back', 'arms', 'legs', 'body', 'apron', 'tie', 'jacket', 'coat', 'bow', 'face', 'hair', 'goggles', 'tails')      # back to front; arms are sorted before or behind the jacket by the builder
+ORDER = ('coatback', 'back', 'arms', 'legs', 'body', 'apron', 'tie', 'jacket', 'coat', 'bow', 'tails', 'face', 'hair', 'goggles')      # back to front; arms are sorted before or behind the jacket by the builder
 NEED = ('arms', 'legs', 'body', 'face', 'hair'); FACES = ('blink', 'mouth', 'half'); HIDDEN = ('back', 'coatback', 'blink', 'face', 'tie', 'coat', 'mouth', 'half')      # HIDDEN: too little of it shows in the still to search its place by
 MOODS = dict(      # one loop, sizes in pixels and degrees for a figure of about 1000 px; all from approved or tested idles
     calm=dict(D=3.0, hx=2.6, hy=1.1, beats=1, tor=.45, head=.9, follow=.9, br=1.1, arm=[1.4, 1., .8], blink=[1.9]), lively=dict(D=2.6, hx=5, hy=1.6, beats=1, tor=.4, head=1.4, follow=1.8, br=1., arm=[2.6, 2., 1.8], blink=[1.1]),

@@ -2,7 +2,7 @@
 
 **Turn one chibi drawing into a Spine character that bends, breathes and blinks.** A free skill for Claude Code (and other coding agents that read skills), with every tool it uses and a finished example you can keep.
 
-<p align="center"><img src="docs/demo.gif" width="720" alt="Pip: one drawing, twelve painted pieces, a skeleton with bending meshes, and the finished animation"></p>
+<p align="center"><img src="docs/demo.webp" width="720" alt="Pip: one drawing, twelve painted pieces, coloured bones and weights, and the finished animation"></p>
 
 <p align="center"><a href="https://violegracex.github.io/chibi-spine-animator/"><b>Play with Pip in your browser</b></a> · <a href="docs/demo.mp4">Watch the video</a> · <a href="example/pip">Download the example</a></p>
 
@@ -12,7 +12,7 @@
 - **Art that bends.** Sleeves, knees, hair, skirt and jacket are weighted meshes. The jacket slides over the shirt and long hair swings later than the head.
 - **Motion with weight.** Clips come from a reference GIF, or from a short recipe. Hair, ribbons and tails swing by themselves from how the body really moves.
 - **Checks that catch what hurts.** Joint limits, broken wrists, sliding feet, stretched art and loops that jump. Each check says which joint, on which frame.
-- **A web page instead of a GIF.** One file that plays your rig with slow motion, frame steps, zoom, bones and mesh. Drag a piece that sits wrong, save, and one command writes it into a new rig.
+- **A web page instead of a GIF.** One file that plays your rig with slow motion, frame steps and zoom. Show the skeleton in colours or plain, the mesh, and the weights: every spot in the colour of the bone that moves it. Drag a piece that sits wrong, save, and one command writes it into a new rig.
 - **A fault list from real work.** Every fault people pointed at while we animated a full game cast, with its cause and its fix.
 
 ## Meet Pip
@@ -25,6 +25,10 @@ Pip is made for this repository and is yours to use: games, videos, lessons, com
 | `preview.html` | the web player with Pip inside; open it with a double click |
 | `source/` | the drawing, the twelve painted pieces, the painter prompts and the settings |
 | `clips/` | the recipes of the hop and the dance |
+
+## Paint the pieces with MythicFrame
+
+The paintings for Pip were made with [MythicFrame](https://github.com/VioleGracex/mythicframe), our free, open-source 2D asset studio. It sends the prompts this skill writes to the image account you already have and saves every painting to a folder. Any other image tool, or a human painter, works too: the skill only needs the pictures.
 
 ## Install
 

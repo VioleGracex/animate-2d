@@ -164,6 +164,7 @@ All numbers are pixels of `layers/still.png`, y down.
 | `skirt` | [row where it starts to swing, hem] |
 | `opening`, `hem` | [left edge x, right edge x, softness, rows from, to]; [rows from, to] |
 | `hair`, `back`, `tails`, `tie`, `bow`, `apron`, `coatback`, `goggles`, `bodys` | loose bits: [bone, parent, [joint], [x0, x1, softness, root row, tip row], [against sideways, against up-down, delay as share of the loop, degrees]]. `bodys` = things hanging on the body piece |
+| `ribbon_front` | `"r"`, `"l"` or `"lr"`: tied-up tails hang behind the head, and the pale ribbon on that side is copied above the hair. Without it the head hair gets the ribbon's paint and a broken line shows in motion |
 | `extras` | own pieces: `"extras": {"scarf": {"bone": "torso"}}`, text in `parts`, a place in `order`, and `"scarf": [...]` with loose bits. Bones: head, torso, hip |
 | `tuck` | [piece, from row, to row]: body never sticks out past it there |
 | `collar` | [piece, polygon]: light collar and neck inside it lie over that dark piece |

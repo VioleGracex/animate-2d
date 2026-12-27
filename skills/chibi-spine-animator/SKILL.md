@@ -89,7 +89,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | `rig_check.py` | faults that need no reference |
 | `motion.py` | clips from a recipe: waves for loops, poses for actions, and loose parts that swing by themselves from the body's real movement |
 | `spine_play.py` | draws any clip without Spine, to frames, GIF and sheet |
-| `web_player.py` | one web page that plays the rig: slow motion, zoom, bones, mesh, hide or drag single pieces. Send this to the person instead of a GIF |
+| `web_player.py` | one web page that plays the rig: slow motion, zoom, bones (coloured or plain), weights in the bones' colours, mesh, hide or drag single pieces. Send this to the person instead of a GIF |
 | `apply_moves.py` | writes the pieces the person dragged on that page into a new rig |
 
 Run any of them with `-h`. Ready recipes: `assets/idle.json`, `assets/swing.json`. Final proof is always the import into Spine and the game itself; say so when that was not done.

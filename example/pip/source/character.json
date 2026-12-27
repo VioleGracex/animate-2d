@@ -105,10 +105,10 @@
   "body",
   "jacket",
   "bow",
+  "tails",
   "face",
   "hair",
-  "goggles",
-  "tails"
+  "goggles"
  ],
  "chest": [
   510,
@@ -393,5 +393,6 @@
  "sewn": 100,
  "own": [
   "body"
- ]
+ ],
+ "ribbon_front": "r"
 }

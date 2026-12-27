@@ -87,6 +87,11 @@ def build(v, O, layers, paint):      # v = character.json, O = output folder, la
     # an arm behind the cloth lies behind ALL of it, jacket and skirt: between the two, the hand cuts through the clothes as soon as it swings in. Only a hand the still shows in front of the hip stays there
     draw = list(order); i = draw.index(v.get('arms_after', max((n for n in order if n in ('body', 'jacket', 'coat', 'tie', 'bow', 'apron')), key=order.index))); draw.remove('arms'); draw[i:i] = ['arms_' + s for s in 'lr' if not far[s]]; seen = (arm[..., 3] > 250) & (L['body'][..., 3] > 250) & (L[cl][..., 3] < 20) & (still[..., 3] > 250) & np.any([np.abs(XX - P['wr_' + s][0]) < 110 for s in 'lr' if far[s]] or [np.zeros((H, W), bool)], 0); df = lambda q: np.abs(q - still)[..., :3].mean(2)[seen].mean(); front = seen.sum() > 60 and df(arm) < df(L['body']); j = draw.index(cl if front else 'body'); draw[j:j] = ['arms_' + s for s in 'lr' if far[s]]
     for s, q in zip('lr', Q.parts(arm)): L['arms_' + s] = q.astype(np.float32).copy()
+    if v.get('ribbon_front') and 'tails' in L:      # tied-up tails hang behind the head, but the ribbon on the viewer's side lies ON the hair: a copy of only the ribbon, on the same bones, above the hair
+        z = L['tails']; pale = (z[..., 3] > 200) & (z[..., 1] > 165) & (z[..., 2] > 135); lb, k_ = nd.label(nd.binary_closing(pale, iterations=5)); sd = np.zeros((H, W), bool)
+        for i in range(1, k_ + 1):
+            m = (lb == i) & pale; sd |= m & bool(m.sum() > 400 and ('l' if np.where(m)[1].mean() < P['neck'][0] else 'r') in v['ribbon_front'])
+        ink = (z[..., 3] > 3) & ((z[..., :3] @ np.float32([.3, .59, .11]) < 118) | (z[..., 3] < 250)); m = nd.binary_fill_holes(sd | (nd.binary_dilation(sd, iterations=5) & ink)); m = nd.binary_opening(m, iterations=1); L['ribbon'] = z.copy(); L['ribbon'][..., 3] *= np.where(m, 1, gb(m, .7)); draw.insert(draw.index('hair') + 1, 'ribbon')
     over = np.zeros((H, W), np.float32)
     full = nd.binary_erosion(still[..., 3] > 250, iterations=3)
     for n in draw[::-1]:      # what shows in the still takes the still's own colour
@@ -101,7 +106,7 @@ def build(v, O, layers, paint):      # v = character.json, O = output folder, la
         for n in ('face', 'blink'): L[n][..., :3] += (RAWF[n] - L[n][..., :3]) * m
     pure = Image.new('RGBA', (W, H)); [pure.alpha_composite(Image.fromarray(L[n].clip(0, 255).astype(np.uint8))) for n in draw]; q = np.asarray(pure).astype(np.float32); a1, a0 = q[..., 3] > 128, still[..., 3] > 128; both = a1 & a0; rest = dict(outline=float((a1 & a0).sum() / (a1 | a0).sum()), colour=float((np.abs(q - still)[..., :3].mean(2)[both] < 25).mean())); pure.save(O + 'rest.png')
     if HF:
-        for n in ('face', 'blink', 'mouth', 'half', 'hair', 'tails', 'back', 'goggles', 'lash', 'lash_blink'):
+        for n in ('face', 'blink', 'mouth', 'half', 'hair', 'tails', 'ribbon', 'back', 'goggles', 'lash', 'lash_blink'):
             if n in L: al = L[n][..., 3:] / 255; q = cv2.warpAffine(np.dstack([L[n][..., :3] * al, al[..., 0]]), np.float32([[ca, -sa, cx - cx * ca + cy * sa + hx_], [sa, ca, cy - cx * sa - cy * ca + hy_]]), (W, H), flags=cv2.INTER_AREA if hk < .7 else cv2.INTER_CUBIC); q[..., 3] = q[..., 3].clip(0, 1); L[n] = np.dstack([(q[..., :3] / np.maximum(q[..., 3:], 1e-3)).clip(0, 255), q[..., 3] * 255]).astype(np.float32)
     def polish(a, smooth=True):
         a = a.clip(0, 255).astype(np.float32).copy()
@@ -147,7 +152,8 @@ def build(v, O, layers, paint):      # v = character.json, O = output folder, la
         return o
     def wj(X, Y):
         xl, xr, sp_, y0, y1 = v['opening']; h0, h1 = v['hem']; d = sm(y0, y1, Y); mid = (xl + xr) / 2; nm = 'l' if X < mid else 'r'; e = d * ((sm(xl - 2.2 * sp_, xl - .2 * sp_, X)) if X < mid else (1 - sm(xr + .2 * sp_, xr + 2.2 * sp_, X))); q = sm(h0, h1, Y); lo = q * (1 - e) * .7; c = sm(c0, c1, Y) * (1 - sm(c2, c3, Y)) * (1 - e) * (1 - lo) * .6; return [('open_' + nm, e * (1 - q)), ('hem_' + nm, e * q + lo), ('chest', c), ('torso', max(0, 1 - e - lo - c))]
-    EX = v.get('extras', {}); D = {}; N = dict(**{n: q['bone'] for n, q in EX.items()}, hair='head', tails='head', back='head', goggles='head', tie='torso', bow='torso', apron='hip', coatback='torso'); WF = dict(legs=wl, body=wb, jacket=wj, coat=wj, **{g: locks(g, b) for g, b in N.items()}, face=lambda X, Y: [('head', 1)]); GR = dict(legs=(30, 40), body=(18, 26), jacket=(26, 26), coat=(28, 34), hair=(34, 30), tails=(40, 26), back=(16, 10), tie=(6, 18), bow=(12, 12), apron=(16, 14), goggles=(8, 6), coatback=(18, 26), face=(4, 4), **{n: q.get('grid', (14, 18)) for n, q in EX.items()})
+    EX = v.get('extras', {}); D = {}; N = dict(**{n: q['bone'] for n, q in EX.items()}, hair='head', tails='head', ribbon='head', back='head', goggles='head', tie='torso', bow='torso', apron='hip', coatback='torso'); WF = dict(legs=wl, body=wb, jacket=wj, coat=wj, **{g: locks(g, b) for g, b in N.items()}, face=lambda X, Y: [('head', 1)]); GR = dict(legs=(30, 40), body=(18, 26), jacket=(26, 26), coat=(28, 34), hair=(34, 30), tails=(40, 26), back=(16, 10), tie=(6, 18), bow=(12, 12), apron=(16, 14), goggles=(8, 6), coatback=(18, 26), face=(4, 4), **{n: q.get('grid', (14, 18)) for n, q in EX.items()})
+    WF['ribbon'], GR['ribbon'] = WF['tails'], (10, 12)
     def shade(src, dx, dy, blur, k, on, col=shc): al = gb(cv2.warpAffine(src[..., 3], np.float32([[1, 0, dx], [0, 1, dy]]), (W, H)), blur) * k * gb(on, 1.); z = np.zeros_like(src); z[..., :3] = col; z[..., 3] = al; return z
     def arms(tag, s, f, smooth=True):
         q = L['arms_' + s]; D[f'{tag}_{s}'] = G.limb(image(f'{tag}_{s}', f(q), smooth=smooth), ['up_' + s, 'fore_' + s, 'hand_' + s], ['sh_' + s, 'el_' + s, 'wr_' + s], (36, 14), 12, 26, cap=v.get('sewn', 0))
