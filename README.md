@@ -1,6 +1,6 @@
 # Chibi Spine Animator
 
-**Turn one chibi drawing into a Spine character that bends, breathes and blinks.** A free skill for Claude Code (and other coding agents that read skills), with every tool it uses and a finished example you can keep.
+**Turn one chibi drawing into a Spine character that bends, breathes and blinks.** A free skill for AI agents: Codex, Claude Code, Gemini CLI, Cursor, GitHub Copilot and any other agent that can read files and run Python. Every tool it uses and a finished example you can keep are included.
 
 <p align="center"><img src="docs/demo.webp" width="720" alt="Pip: one drawing, twelve painted pieces, coloured bones and weights, and the finished animation"></p>
 
@@ -13,6 +13,8 @@
 - **Motion with weight.** Clips come from a reference GIF, or from a short recipe. Hair, ribbons and tails swing by themselves from how the body really moves.
 - **Checks that catch what hurts.** Joint limits, broken wrists, sliding feet, stretched art and loops that jump. Each check says which joint, on which frame.
 - **A web page instead of a GIF.** One file that plays your rig with slow motion, frame steps and zoom. Show the skeleton in colours or plain, the mesh, and the weights: every spot in the colour of the bone that moves it. Drag a piece that sits wrong, save, and one command writes it into a new rig.
+- **Spine or Unity's own bones.** The result is a Spine file. One more command turns it into a Unity prefab with Unity's own 2D bones, Sprite Skins and animation clips, no Spine needed. Notes for other tools are in [other_tools.md](skills/chibi-spine-animator/references/other_tools.md).
+- **Shoes that stand on the floor.** Soles are turned flat and set on the ground line, even when the drawing shows them from slightly above.
 - **A fault list from real work.** Every fault people pointed at while we animated a full game cast, with its cause and its fix.
 
 ## Meet Pip
@@ -40,7 +42,15 @@ cd chibi-spine-animator
 pip install -r requirements.txt
 ```
 
-Then copy both folders from `skills/` into your skills folder: `~/.claude/skills/` for every project, or `.claude/skills/` inside one project. Keep both: the animator cuts its pieces out with `perfect-cutout`.
+Then copy **both** folders from `skills/` into the skills folder of your agent. Keep them side by side: the animator cuts its pieces out with `perfect-cutout`.
+
+| Agent | For every project | Inside one project |
+|---|---|---|
+| Codex, Gemini CLI, Cursor, GitHub Copilot | `~/.agents/skills/` | `.agents/skills/` |
+| Claude Code | `~/.claude/skills/` | `.claude/skills/` |
+| Any other agent | nothing to install: open this folder with it | it starts at [AGENTS.md](AGENTS.md) |
+
+The skill is plain Markdown and Python, in the open `SKILL.md` format. Nothing in it belongs to one AI. Folder names can change between versions of these agents; if yours does not list the skill, look up "skills" in its own guide. Best results come from a model that can **look at pictures**, because it has to judge the paintings and the close-ups. A model that only reads text can run every step, but then you do the looking.
 
 Now ask:
 
@@ -61,6 +71,12 @@ python $S/apply_moves.py example/pip/pip.json moves.json --out example/pip/pip_m
 
 # make a new clip from a recipe
 python $S/motion.py example/pip/pip.json example/pip/clips/hop.json --out example/pip/pip_new.json
+
+# Unity's own 2D bones: copy the folder into Assets, then Tools > 2D Rig > Import selected
+python $S/to_unity.py example/pip/pip.json --out UnityReady/Pip --name Pip
+
+# set the soles flat on the floor
+python $S/ground_feet.py example/pip/pip.json Idle --out example/pip/pip_flat.json
 
 # check a clip
 python $S/rig_check.py example/pip/pip.json Idle

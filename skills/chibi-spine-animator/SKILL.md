@@ -87,6 +87,8 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | `clip_frames.py` | GIF, WebP or MP4 to measuring frames; finds repeated frames, loop jumps and pauses, and the true cycle inside the clip |
 | `compare_clip.py` | same camera, same step of the move; outline score, travel per body band, zoomed pairs, rhythm round the loop |
 | `rig_check.py` | faults that need no reference |
+| `to_unity.py` | the finished rig for Unity's own 2D bones, without Spine; also a plain numbers file for any other tool ([other_tools.md](references/other_tools.md)) |
+| `ground_feet.py` | puts the soles flat on the floor line, on the frame where each foot carries the weight; `--check` only measures. `stand.py build` runs it by itself, for walks and attacks run it once on the finished clip |
 | `motion.py` | clips from a recipe: waves for loops, poses for actions, and loose parts that swing by themselves from the body's real movement |
 | `spine_play.py` | draws any clip without Spine, to frames, GIF and sheet |
 | `web_player.py` | one web page that plays the rig: slow motion, zoom, bones (coloured or plain), weights in the bones' colours, mesh, hide or drag single pieces. Send this to the person instead of a GIF |

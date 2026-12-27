@@ -22,6 +22,8 @@ The still must be: approved, whole figure with room on all sides, about 1000 px 
 
 Key colour (`--key`) = the one that is nowhere on the character: green normally; blue if there is green; magenta if there is green and blue. **Eyes count.** Eyes in the key colour can be saved, but another key is better.
 
+Build (`--figure`): `chibi` is the default; `tall` for every normally built figure. The tool measures how many heads tall the picture is and slides the joints from chibi (3 heads) to grown-up (7.5 heads). The tall numbers come from normal anatomy and have **not been proven on a finished tall character yet**: look at `joints.png` twice as carefully.
+
 Mood (`--mood`): it sets speed and size of every movement. calm = quiet, serious; lively = young, cheeky; sweet = friendly; **heavy = big, strong**; proud = cold, noble. Choose it on purpose: the default is calm.
 
 ## 2. Say which pieces there are
@@ -103,6 +105,8 @@ Open `joints.png` (grid every 50 px, numbers every 100) and correct `character.j
 3. Orange lines on the two open jacket edges.
 
 ## 6. Build
+`build` also sets both soles flat on the floor and prints what it moved (`sole +13 units and +20 degrees off the floor -> +0.0`). `"soles": false` in `character.json` keeps the shoes as drawn: for high heels, tiptoe or bare hovering feet.
+
 Outline .985 and colour 95% or better = `ok`. Under .95 = a piece is wrong or in the wrong place; open `rig_v1/rest.png`.
 
 ## 7. Look at it

@@ -51,15 +51,15 @@ def init(a):
     if os.path.exists(f'{c}/character.json'): raise Stop(f'{c}/character.json is already there')
     if not a.still or not os.path.exists(a.still): raise Stop('--still <approved picture> is needed')
     os.makedirs(f'{c}/paintings', exist_ok=True); shutil.copy(a.still, f'{c}/paintings/still' + os.path.splitext(a.still)[1].lower())
-    v = dict(name=re.sub(r'\W+', '_', os.path.basename(os.path.abspath(c))).lower(), who=a.who, key=a.key, parts={n: '' for n in ORDER}, MOVE=MOODS[a.mood]); dump(c, v)
+    v = dict(name=re.sub(r'\W+', '_', os.path.basename(os.path.abspath(c))).lower(), who=a.who, figure=a.figure, key=a.key, parts={n: '' for n in ORDER}, MOVE=MOODS[a.mood]); dump(c, v)
     print(f'wrote {c}/character.json\nNEXT  open the still large, then fill "parts": one plain sentence per piece this character HAS, "" for pieces it does not have. Example:\n   "tie": "his loose red TIE: the band at the collar, the knot and the blade down to its point"\n   face = only the hair colour, for example "white-grey"\n   body = torso with neck, shirt, belt, skirt; WITHOUT the jacket, tie or bow that are their own pieces\nReasons and more examples: references/parts.md. Then: stand.py prompts {c}')
 FULL = 'Where something erased was covering it, the hidden part is painted complete with a clean closed dark outline.'
 def prompt(v, n):
-    K = {'green': 'pure green #00FF00', 'blue': 'pure blue #0000FF', 'magenta': 'pure magenta #FF00FF'}[v['key']]; BG = f'BACKGROUND: one perfectly flat {K} everywhere else, no shadow, no glow, no text. '; who = v['who']; d = v['parts'].get(n, ''); on = lambda q: bool(v['parts'].get(q))
+    K = {'green': 'pure green #00FF00', 'blue': 'pure blue #0000FF', 'magenta': 'pure magenta #FF00FF'}[v['key']]; BG = f'BACKGROUND: one perfectly flat {K} everywhere else, no shadow, no glow, no text. '; who = v['who']; kind = 'chibi ' if v.get('figure', 'chibi') == 'chibi' else ''; d = v['parts'].get(n, ''); on = lambda q: bool(v['parts'].get(q))
     if n == 'blink': return 'face', BG + 'Edit the picture: exactly the same head, same place, same size, same lines, same colours. Only one thing changes: both eyes are softly closed, each a simple dark curved lash line at the height where the lower half of the eye was, with clean skin above it. Brows, nose, mouth, ears, forehead, hair cap and outline stay exactly as they are. ' + BG
     if n in ('mouth', 'half'):
         m = 'The new mouth is CLOSED and very small: narrower than one of the eyes, two short thin dark brown strokes that are darkest at the two corners and fade out toward the middle, where the line is almost gone, with a tiny soft shadow under the lower lip. The mouth is FLAT: almost a straight level line, the corners at most a hair higher than the middle. Never a U shape, never a banana or half-moon curve. ' if n == 'mouth' else 'The new mouth is a very small, slightly open friendly mouth, as in the middle of a word: narrower than one of the eyes, a little soft rounded opening, thin dark brown outline that is strongest at the upper lip and corners, soft warm red inside, no teeth. '
-        return 'face', BG + f'Edit the picture, the bald chibi head of a {who}. Change ONLY the mouth: the old open mouth is gone, clean soft skin is in its place. ' + m + 'It sits in the middle under the nose, a little nearer to the nose than to the chin. No long unbroken curve, no wide smile, no thick line, no teeth. Everything else stays exactly the same: same head, same place, same size, eyes open, brows, nose, ears, cheeks, chin, hair cap, outline, colours and painting style. ' + BG
+        return 'face', BG + f'Edit the picture, the bald head of a {kind}{who}. Change ONLY the mouth: the old open mouth is gone, clean soft skin is in its place. ' + m + 'It sits in the middle under the nose, a little nearer to the nose than to the chin. No long unbroken curve, no wide smile, no thick line, no teeth. Everything else stays exactly the same: same head, same place, same size, eyes open, brows, nose, ears, cheeks, chin, hair cap, outline, colours and painting style. ' + BG
     names = dict(jacket='jacket', coat='coat', tie='tie', bow='bow', apron='apron', goggles='goggles', tails='tied-up tails'); off = [w for q, w in names.items() if on(q)]; no = (', without the ' + ', the '.join(q for q in off if q not in ('goggles', 'tied-up tails'))) if set(off) - {'goggles', 'tied-up tails'} else ''
     T = dict(
         face=(f'the HEAD WITHOUT the loose hair: the whole face with brows, eyes, nose and mouth, the ear, the complete bare forehead and temples, and a smooth round skull covered by a flat, plain, very short {d} hair-coloured base like a close-fitting cap with a clean outline', 'No fringe, no strands, no locks, no ribbons: forehead, both temples and both cheeks are fully visible and painted complete. Eyes, brows, nose and mouth stay exactly as they are. No neck, no collar, no body: chin and jaw end in one clean closed outline.'),
@@ -71,7 +71,7 @@ def prompt(v, n):
         coatback=(d + ': the INSIDE BACK, one flat, plain, dark piece of cloth that hangs behind body and legs, a little narrower than the coat', 'No front halves, no sleeves, no body, no legs.'))
     for q in ('jacket', 'coat'): T[q] = (d + ', as an empty shell without sleeves: both front halves with everything on them', 'Both front edges stay open at exactly the same place and in the gap between them is flat background, no shirt, no tie, no neck. Where the sleeves were, it is painted complete with a plain, smooth, round closed shoulder on both sides, no armhole. Only the front is seen, no inner back.')
     o, x = T.get(n, (d, 'Nothing else: no head, no hair, no body, no arms, no legs, no other clothes.'))
-    return 'still', BG + f'Edit the picture: this is one LAYER for a 2D puppet of the same chibi {who}. The new picture shows ONLY {o}. Everything else is erased to the flat background colour. What stays keeps EXACTLY its place in the frame, size, angle, pose, line thickness, colours and shading of the picture, as if traced: do not move, scale, centre, straighten or redesign it, same canvas and framing. {FULL} {x} ' + BG
+    return 'still', BG + f'Edit the picture: this is one LAYER for a 2D puppet of the same {kind}{who}. The new picture shows ONLY {o}. Everything else is erased to the flat background colour. What stays keeps EXACTLY its place in the frame, size, angle, pose, line thickness, colours and shading of the picture, as if traced: do not move, scale, centre, straighten or redesign it, same canvas and framing. {FULL} {x} ' + BG
 def prompts(a):
     v = load(a.char); lack = [n for n in NEED if not v['parts'].get(n)]
     if lack: raise Stop(f'"parts" in character.json has no text yet for {", ".join(lack)}: every character needs them')
@@ -84,9 +84,9 @@ def prompts(a):
 
 # ---------------------------------------------------------------- layers
 def cutter():
-    for p in (os.environ.get('PERFECT_CUTOUT', ''), os.path.expanduser('~/.claude/skills/perfect-cutout/scripts/cut.py'), f'{HERE}/../../perfect-cutout/scripts/cut.py'):
+    for p in [os.environ.get('PERFECT_CUTOUT', ''), f'{HERE}/../../perfect-cutout/scripts/cut.py'] + [os.path.expanduser(f'~/{d}/skills/perfect-cutout/scripts/cut.py') for d in ('.agents', '.claude', '.codex', '.gemini', '.cursor', '.copilot')]:  # the copy next to this skill first, then the usual skill folders of the different agents
         if p and os.path.exists(p): return p
-    raise Stop('the perfect-cutout skill is not installed (set PERFECT_CUTOUT to its scripts/cut.py)')
+    raise Stop('the perfect-cutout skill is missing: put its folder next to chibi-spine-animator (or set PERFECT_CUTOUT to its scripts/cut.py)')
 def cut(c, n, paint_keep=False):
     f = painting(c, n); q = f'{c}/cut/{n}.png'; os.makedirs(f'{c}/cut', exist_ok=True); st = f'{q}.from'; mark = f'{os.path.basename(f)} {int(os.path.getmtime(f))}'
     if not (os.path.exists(q) and os.path.exists(st) and open(st).read() == mark):
@@ -135,6 +135,9 @@ def mid(al, y, near=None):      # middle and width of the limb in one row
     run = np.split(x, np.where(np.diff(x) > 3)[0] + 1); r = max(run, key=len) if near is None else min(run, key=lambda q: 0 if q[0] <= near <= q[-1] else min(abs(q[0] - near), abs(q[-1] - near))); return float(r.mean()), len(r)
 def rows(al): y = np.where((al > 128).sum(1) > 2)[0]; return int(y[0]), int(y[-1])
 def raw_like(c, n, shape): r = Image.open(painting(c, n)).convert('RGB'); r = np.asarray(r.resize((shape[1], round(r.height * shape[1] / r.width)), Image.LANCZOS), np.float32)[:shape[0]]; o = np.zeros((*shape[:2], 3), np.float32); o[:len(r)] = r; return o
+CHIBI, ADULT = dict(waist=.37, hip=.49, socket=.53, knee=.72, ankle=.90), dict(waist=.26, hip=.42, socket=.45, knee=.685, ankle=.945)      # height between chin (0) and ground (1): measured on six chibis of 3 heads; a normally built grown-up of 7.5 heads
+def shares(face, gy):      # how many heads tall is the figure, and where its joints lie: slides from chibi to grown-up
+    f0, f1 = rows(face); heads = (gy - f0) / max(1, f1 - f0); k = min(1, max(0, (heads - 3.1) / 4.4)); return heads, {j: CHIBI[j] + k * (ADULT[j] - CHIBI[j]) for j in CHIBI}
 def guess(a):      # shares measured on six finished heroes: they differ by only a few percent
     c = a.char; v = load(c); P0 = v.get('P', {}); A = lambda n: arr(f'{c}/layers/{n}.png'); have = pieces(v)
     try: arms = R.parts(A('arms')); legs, face, body, hair, st = (A(n)[..., 3] for n in ('legs', 'face', 'body', 'hair', 'still'))
@@ -144,14 +147,14 @@ def guess(a):      # shares measured on six finished heroes: they differ by only
     for s, q in zip('lr', arms):
         q = q[..., 3]; y0, y1 = rows(q)
         for j, f in (('sh', .12), ('el', .45), ('wr', .72)): y = y0 + f * (y1 - y0); m, wd = mid(q, y); P[f'{j}_{s}'] = [round(m + ((-.18 if s == 'l' else .05) * wd if j == 'sh' else 0)), round(y)]
-    chin = rows(face)[1]; gy = rows(legs)[1] - 4; T = gy - chin; y = chin + .85 * T; x = np.where(legs[int(y)] > 128)[0]; g = np.split(x, np.where(np.diff(x) > 3)[0] + 1); g = sorted(sorted(g, key=len)[-2:], key=lambda q: q[0])
+    chin = rows(face)[1]; gy = rows(legs)[1] - 4; T = gy - chin; heads, F = shares(face, gy); print(f'ok    {heads:.1f} heads tall'); y = chin + (F['ankle'] - .05) * T; x = np.where(legs[int(y)] > 128)[0]; g = np.split(x, np.where(np.diff(x) > 3)[0] + 1); g = sorted(sorted(g, key=len)[-2:], key=lambda q: q[0])
     if len(g) < 2: raise Stop('the legs touch each other at shin height: give "P" by hand (hip_l, knee_l, ankle_l, ...)')
     for s, q in zip('lr', g):
-        for j, f in (('ankle', .90), ('knee', .72)): yy = chin + f * T; m, wd = mid(legs, yy, q.mean()); P[f'{j}_{s}'] = [round(m), round(yy)]
-    kl, kr = P['knee_l'][0], P['knee_r'][0]; cx = mid(body, chin + .3 * T)[0]; half = (kr - kl) / 2 * .85
-    for s, d in (('l', -1), ('r', 1)): P['hip_' + s] = [round(cx + d * half), round(chin + .53 * T)]
+        for j, f in (('ankle', F['ankle']), ('knee', F['knee'])): yy = chin + f * T; m, wd = mid(legs, yy, q.mean()); P[f'{j}_{s}'] = [round(m), round(yy)]
+    kl, kr = P['knee_l'][0], P['knee_r'][0]; cx = mid(body, chin + (F['waist'] - .07) * T)[0]; half = (kr - kl) / 2 * .85
+    for s, d in (('l', -1), ('r', 1)): P['hip_' + s] = [round(cx + d * half), round(chin + F['socket'] * T)]
     for s in 'lr': h, k, q = (P[f'{j}_{s}'] for j in ('hip', 'knee', 'ankle')); k[0] = round(h[0] + (q[0] - h[0]) * (k[1] - h[1]) / (q[1] - h[1]) - 7)      # knee a little to the toe side of the line hip to ankle, or it folds backwards
-    P['hip'] = [round(cx), round(chin + .49 * T)]; P['waist'] = [round(cx), round(chin + .37 * T)]; P['neck'] = [round(mid(face, chin - .03 * T)[0]), chin]; P = {k: P[k] for k in ('hip', 'waist', 'neck', 'hip_l', 'knee_l', 'ankle_l', 'hip_r', 'knee_r', 'ankle_r', 'sh_l', 'el_l', 'wr_l', 'sh_r', 'el_r', 'wr_r')}
+    P['hip'] = [round(cx), round(chin + F['hip'] * T)]; P['waist'] = [round(cx), round(chin + F['waist'] * T)]; P['neck'] = [round(mid(face, chin - .03 * T)[0]), chin]; P = {k: P[k] for k in ('hip', 'waist', 'neck', 'hip_l', 'knee_l', 'ankle_l', 'hip_r', 'knee_r', 'ankle_r', 'sh_l', 'el_l', 'wr_l', 'sh_r', 'el_r', 'wr_r')}
     sh = (P['sh_l'][1] + P['sh_r'][1]) / 2; wa = P['waist'][1]; sp = wa - sh; hy = P['hip_l'][1]; I = lambda *q: [round(float(x)) for x in q]
     N = dict(P=P, gy=gy, order=have, chest=I(sh - .14 * sp, sh + .26 * sp, sh + .57 * sp, sh + .87 * sp), seat=I(hy - 10, hy + 70), crotch=[round((P['hip_l'][0] + P['hip_r'][0]) / 2), hy, round(((P['ankle_l'][0] + P['ankle_r'][0]) - (P['hip_l'][0] + P['hip_r'][0])) / 2 / (P['ankle_l'][1] - hy), 3)]); bb = rows(body)[1]
     if bb > wa + 90: N['skirt'] = I(wa + 15, bb)
@@ -197,7 +200,7 @@ def guess(a):      # shares measured on six finished heroes: they differ by only
         if warm: N['noblue'] = warm; N['shade'] = [122, 66, 52]
     kept = [k for k in N if k in v and not a.again]; v.update({k: x for k, x in N.items() if k not in kept}); dump(c, v); print(f'guessed: {", ".join(k for k in N if k not in kept)}' + (f'\nkept as they were: {", ".join(kept)} (--again replaces them)' if kept else '')); a.quiet = True; return joints(a)
 def joint_faults(c, v):
-    P = v['P']; A = lambda n: arr(f'{c}/layers/{n}.png')[..., 3]; arms = R.parts(arr(f'{c}/layers/arms.png')); legs, face = A('legs'), A('face'); chin = rows(face)[1]; T = v['gy'] - chin; bad = []
+    P = v['P']; A = lambda n: arr(f'{c}/layers/{n}.png')[..., 3]; arms = R.parts(arr(f'{c}/layers/arms.png')); legs, face = A('legs'), A('face'); chin = rows(face)[1]; T = v['gy'] - chin; bad = []; heads, F = shares(face, v['gy'])
     def on(j, al, lo, hi):
         x, y = P[j]; m = mid(al, y, x)
         if m is None or abs(x - m[0]) > m[1] / 2 + 3: bad.append(f'{j} [{x}, {y}] is not on its limb' + (f': the limb is at x {m[0]:.0f} in that row' if m else '')); return
@@ -210,9 +213,9 @@ def joint_faults(c, v):
         if not z[0] < z[1] < z[2]: bad.append(f'leg {s}: hip, knee, ankle must go from top to bottom')
         h, k, q = (P[f'{j}_{s}'] for j in ('hip', 'knee', 'ankle')); toe = h[0] + (q[0] - h[0]) * (k[1] - h[1]) / max(1, q[1] - h[1]) - k[0]
         if not 3 <= toe <= 16: bad.append(f'knee_{s}: must lie 4 to 11 px LEFT (toe side) of the line from hip to ankle, now {toe:.0f}: x about {k[0] + toe - 7:.0f}. Otherwise it folds backwards or is bent all the time')
-        for j, f in (('knee', .72), ('ankle', .9), ('hip', .53)):
+        for j, f in (('knee', F['knee']), ('ankle', F['ankle']), ('hip', F['socket'])):
             g = (P[f'{j}_{s}'][1] - chin) / T
-            if abs(g - f) > .06: bad.append(f'{j}_{s} sits at {100 * g:.0f}% between chin and ground, finished chibis have {100 * f:.0f}%: look again')
+            if abs(g - f) > .06: bad.append(f'{j}_{s} sits at {100 * g:.0f}% between chin and ground, {100 * f:.0f}% is usual for a figure of {heads:.1f} heads: look again')
     if abs(P['neck'][1] - chin) > .06 * T: bad.append(f'neck should be at the chin, y {chin}')
     return bad
 def joints(a):
@@ -258,6 +261,9 @@ def check(a):
     for r, s in zip(run, ('rig_check', 'rom')):
         t = r.communicate()[0]; open(f'{out}{s}.txt', 'w', encoding='utf-8').write(t); L = [l for l in t.splitlines() if re.match(r'(FAULT|FAIL|LOOK)', l)]; last = (t.strip().splitlines() or ['no answer'])[-1]; bad = r.returncode != 0 and s == 'rom' or any(re.match('FAULT|FAIL', l) for l in L) or 'Traceback' in t; say('FAIL' if bad else 'ok', f'{s}: {last}'); [print('      ' + l) for l in L[:8]]
     o, k = B['outline'], 100 * B['colour']; say('FAIL' if o < .95 or k < 88 else 'LOOK' if o < .985 or k < 95 else 'ok', f'rest pose: outline {o:.3f}, colour {k:.1f}%'); say('ok' if {'mouth', 'half'} <= set(B['mouths']) else 'LOOK', 'mouth: ' + ('closed, opens for a moment' if {'mouth', 'half'} <= set(B['mouths']) else 'only the drawn one. A mouth that stands open all the time looks wrong: paint "mouth" and "half"'))
+    if v.get('soles', True):
+        import ground_feet as G
+        H, D = G.ground(G.P.Rig(f), 'Idle', log=lambda *_: None); bad = [f'{n} {a:+.0f} units, {b:+.0f} degrees' for n, (a, b, _), _ in D if abs(a) > .006 * H or abs(b) > 3]; say('FAIL' if bad else 'ok', 'soles: ' + ('; '.join(bad) + ' off the floor: ground_feet.py' if bad else 'flat on the floor'))
     q = [np.asarray(x).astype(np.float32) for x in small]; E = [q_[..., 3] > 20 for q_ in q]; edge = any(e[0].any() or e[:, 0].any() or e[:, -1].any() for e in E); say('LOOK' if edge else 'ok', 'picture edge: ' + ('the figure touches it' if edge else 'free')); st = [np.abs(q[i] - q[i - 1]).mean() for i in range(1, n)]; seam = np.abs(q[0] - q[-1]).mean(); say('LOOK' if seam > 1.6 * max(st) else 'ok', f'loop: step at the seam {seam:.2f}, the others {min(st):.2f} to {max(st):.2f}')
     a0 = np.asarray(still).astype(np.float32); q0 = arr(O + 'rest.png'); both = (a0[..., 3] > 250) & (q0[..., 3] > 250); df = cv2.GaussianBlur(np.abs(a0 - q0)[..., :3].mean(2) * both, (0, 0), 2.); one = (a0[..., 3] > 128) != (q0[..., 3] > 128); one = nd.binary_opening(one, iterations=2); m = nd.binary_opening((df > 24) | one, iterations=1); lb, nn = nd.label(nd.binary_dilation(m, iterations=4)); sc = [(float((np.maximum(df, 60 * one) * (lb == i))[sl].sum()), sl) for i, sl in enumerate(nd.find_objects(lb), 1)] if nn else []; sc = [z for z in sorted(sc, key=lambda z: -z[0]) if z[0] > 6000][:5]; WORST = []
     for z, sl in sc: cy, cx = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2; r = max(60, .75 * max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start)); WORST.append((f'DIFFERENCE {len(WORST) + 1} at x {cx:.0f}, y {cy:.0f}', (cx - r, cy - r * .7, cx + r, cy + r * .7), [('approved picture', still), ('rig at rest', Image.open(O + 'rest.png').convert('RGBA')), ('rig at 1/4', big[1])]))
@@ -281,5 +287,5 @@ def preview(a):
     with Pool(4) as p: F = p.map(shot, [(f, D * i / n, (round(W * k), round(H * k)), org, k) for i in range(n)], chunksize=3)
     F = [on(x) for x in F]; q = f'{a.char}/preview_v{a.version}.webp'; F[0].save(q, save_all=True, append_images=F[1:], duration=50, loop=0, lossless=True, quality=40, method=1); print(f'wrote {q}, {n} pictures, full colour. Not a GIF: 256 colours turn eyes grey\nNEXT  watch it ten times, show it to the person beside the approved picture, and say first what is still not perfect'); return 0
 if __name__ == '__main__':
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('step', choices=('init', 'prompts', 'layers', 'guess', 'joints', 'build', 'check', 'preview')); p.add_argument('char'); p.add_argument('version', nargs='?', default='1'); p.add_argument('--still'); p.add_argument('--key', choices=('green', 'blue', 'magenta'), default='green'); p.add_argument('--who', default='girl', help='one word for the painter: girl, boy, woman, man'); p.add_argument('--mood', choices=tuple(MOODS), default='calm', help='calm: serious, quiet; lively: young, cheeky; sweet: friendly; heavy: big, strong; proud: cold, noble'); p.add_argument('--only', nargs='*'); p.add_argument('--again', action='store_true'); p.add_argument('--force', action='store_true')
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('step', choices=('init', 'prompts', 'layers', 'guess', 'joints', 'build', 'check', 'preview')); p.add_argument('char'); p.add_argument('version', nargs='?', default='1'); p.add_argument('--still'); p.add_argument('--key', choices=('green', 'blue', 'magenta'), default='green'); p.add_argument('--figure', choices=('chibi', 'tall'), default='chibi', help='tall = any normally built figure, from teenager to giant'); p.add_argument('--who', default='girl', help='one word for the painter: girl, boy, woman, man'); p.add_argument('--mood', choices=tuple(MOODS), default='calm', help='calm: serious, quiet; lively: young, cheeky; sweet: friendly; heavy: big, strong; proud: cold, noble'); p.add_argument('--only', nargs='*'); p.add_argument('--again', action='store_true'); p.add_argument('--force', action='store_true')
     a = p.parse_args(); a.char = a.char.replace('\\', '/').rstrip('/'); sys.exit({'init': init, 'prompts': prompts, 'layers': layers, 'guess': guess, 'joints': joints, 'build': build, 'check': check, 'preview': preview}[a.step](a) or 0)

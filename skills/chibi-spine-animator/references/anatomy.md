@@ -40,7 +40,7 @@ It is a ball under a sliding collarbone. Arm lifts over 30 degrees: shoulder ris
 Points down and out, or back; never up through the sleeve in a calm pose. Hand near the shoulder = elbow about 140; more than 155 means the forearm is folded into the upper arm. In a swing the elbow leads the hand.
 
 ## Knee and foot
-Knees fold forward, toward the toes. Knee stays over the foot, not outside it. Landing: heel, sole, toe. A standing foot is flat. Weight rests over the feet: drop a line from the head's middle, it falls between them unless she is falling or stepping.
+Knees fold forward, toward the toes. Knee stays over the foot, not outside it. Landing: heel, sole, toe. A standing foot is flat: the whole sole lies on the floor line, both shoes on the same one, even when the drawing shows them from slightly above (`ground_feet.py --check`). Weight rests over the feet: drop a line from the head's middle, it falls between them unless she is falling or stepping.
 
 ## Neck and spine
 The big head sits on a short neck, and the neck belongs to the body piece, so no gap can open under the chin. Head tilt comes with a small counter-tilt of the chest. The chest leads a turn, the head arrives late except when she looks at something: then eyes, head, chest.

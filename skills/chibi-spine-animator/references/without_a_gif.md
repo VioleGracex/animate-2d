@@ -74,6 +74,15 @@ Lean 8 to 15 degrees, both feet off the ground twice per cycle, foot down about 
 5. Feet: sit back on the rear leg, lift the front foot, step into the hit. A foot moves sideways only while it is in the air.
 6. Check with `rig_check.py --oneshot`: it judges only the arms on screen, measures each wrist against its own painting, and finds sliding feet.
 
+**A level swing round the body** (bat, sword, axe; tested with a bat): turning the weapon flat on the screen always looks like a chop. Think of it in space:
+1. Give the weapon a direction with three numbers per key: right, up, **towards the viewer**. Path: up behind the head, out to one side, at the viewer, out to the other side, up behind the head again. Smooth the three numbers, then make their length 1.
+2. Per key: turn on screen = angle of right and up; a point at distance d along the weapon sits at d x (length of right and up) x k and is k times as thick, with k = 1500 / (1500 - d x towards). Hang the weapon on eight or nine small bones in a row, so the near end grows. A round end face, squeezed by "towards", shows when it points at the viewer.
+3. The hands ride on the same rule, so they move together when the weapon points at us.
+4. Turning the body needs a second pair of arms. The mirrored paintings of guard and stretched pose do it: mirror them about the middle between the shoulders, swap which hand is on top, and change over on the frame where the weapon points at the viewer. The far elbow points outward in front of the body.
+5. Weapon behind the head before and after, in front of the body in between: two slots.
+6. Times: load 0.4 s, sweep from side to side 0.12 s, wrap 0.2 s, hold 0.3 s, back the same way about twice as slowly.
+While the weapon points at the viewer, wrist and elbow angles measured on the flat picture mean nothing: judge those frames by eye. In the load and in the held end pose the checks do count.
+
 **Hurt** (battle rig, 0.75 s): hip back 50 and down 26, torso 14 degrees away from the hit, head 12 and 0.03 s later, all within 0.12 s; hold to 0.3; the rear foot steps back 34 in the air, the front foot tips on its heel; small lean past the pose at 0.62, then still. Eyes squeezed shut and teeth clenched only while she is hit.
 
 **Pistol shot, two hands** (1.3 s, shot at 0.42):

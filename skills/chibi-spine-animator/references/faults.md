@@ -38,6 +38,7 @@ Find the row, but confirm the cause (part alone, tinted layers) before changing 
 | Knee bends the wrong way | joint a few px off | move the joint, check `bendPositive` |
 | Knees wobble in an idle | hip dips too far on straight legs | dip under 0.4% of the height |
 | Foot slides | ankle at constant speed instead of the contact point; wrong game speed | build from the ground contact |
+| Sole does not touch the floor, one shoe tilted or hanging | shoes painted in three-quarter view: heel higher than toe, far shoe higher than near one | `ground_feet.py RIG CLIP --out NEW.json`: turns each shoe flat about the ankle and sets it on the floor line. Draw a line at y = 0 and look at both shoes at 3x |
 | Toe curled while standing | shoe painted at push-off | toe bone, straighten it |
 | Legs look like one | same colour | far leg darker |
 
