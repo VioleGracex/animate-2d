@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: standing-idle-from-picture
+expected_outcome: |
+  A part list and one painter prompt per piece made with stand.py, nothing drawn or cut by hand.

@@ -1,0 +1,397 @@
+{
+ "name": "pip",
+ "who": "girl",
+ "key": "green",
+ "parts": {
+  "coatback": "",
+  "back": "",
+  "arms": "mustard-yellow jacket sleeve with the rolled pale-yellow cuff, bare forearm and hand",
+  "legs": "plain dark plum tights and brown lace-up ankle boots",
+  "body": "torso with neck, cream button shirt with its collar and the navy pleated skirt",
+  "apron": "",
+  "tie": "",
+  "jacket": "her open mustard-yellow JACKET with lapels and two pockets",
+  "coat": "",
+  "bow": "her red ribbon BOW at the collar with its two short tails",
+  "face": "copper-orange",
+  "hair": "her copper-orange HAIR on the head: crown, parted back hair, fringe and the two side locks in front of the ears",
+  "goggles": "her small navy courier CAP with the golden wing badge",
+  "tails": "her two big copper-orange TWIN TAILS, one on the left and one on the right, each complete from its tie to its curled tips, each with its cream ribbon bow at the top"
+ },
+ "MOVE": {
+  "D": 2.6,
+  "hx": 5,
+  "hy": 1.6,
+  "beats": 1,
+  "tor": 0.4,
+  "head": 1.4,
+  "follow": 1.8,
+  "br": 1.0,
+  "arm": [
+   2.6,
+   2.0,
+   1.8
+  ],
+  "blink": [
+   1.1
+  ]
+ },
+ "P": {
+  "hip": [
+   344,
+   834
+  ],
+  "waist": [
+   344,
+   745
+  ],
+  "neck": [
+   336,
+   471
+  ],
+  "hip_l": [
+   286,
+   863
+  ],
+  "knee_l": [
+   279,
+   1004
+  ],
+  "ankle_l": [
+   286,
+   1137
+  ],
+  "hip_r": [
+   402,
+   863
+  ],
+  "knee_r": [
+   419,
+   1004
+  ],
+  "ankle_r": [
+   448,
+   1137
+  ],
+  "sh_l": [
+   253,
+   538
+  ],
+  "el_l": [
+   233,
+   652
+  ],
+  "wr_l": [
+   194,
+   745
+  ],
+  "sh_r": [
+   455,
+   539
+  ],
+  "el_r": [
+   488,
+   656
+  ],
+  "wr_r": [
+   520,
+   752
+  ]
+ },
+ "gy": 1211,
+ "order": [
+  "arms",
+  "legs",
+  "body",
+  "jacket",
+  "bow",
+  "face",
+  "hair",
+  "goggles",
+  "tails"
+ ],
+ "chest": [
+  510,
+  592,
+  656,
+  718
+ ],
+ "seat": [
+  853,
+  933
+ ],
+ "crotch": [
+  344,
+  863,
+  0.084
+ ],
+ "skirt": [
+  760,
+  909
+ ],
+ "hair": [
+  [
+   "fl",
+   "head",
+   [
+    220,
+    331
+   ],
+   [
+    163,
+    270,
+    10,
+    341,
+    471
+   ],
+   [
+    -1,
+    0.5,
+    0.12,
+    1.1
+   ]
+  ],
+  [
+   "fm",
+   "head",
+   [
+    358,
+    213
+   ],
+   [
+    298,
+    411,
+    10,
+    223,
+    321
+   ],
+   [
+    -1,
+    0.2,
+    0.09,
+    0.8
+   ]
+  ],
+  [
+   "fr",
+   "head",
+   [
+    496,
+    319
+   ],
+   [
+    446,
+    541,
+    10,
+    329,
+    459
+   ],
+   [
+    -1,
+    -0.4,
+    0.14,
+    1.1
+   ]
+  ]
+ ],
+ "bow": [
+  [
+   "bo1",
+   "torso",
+   [
+    358,
+    534
+   ],
+   [
+    270,
+    401,
+    5,
+    539,
+    555
+   ],
+   [
+    -1,
+    0.2,
+    0.12,
+    1.4
+   ]
+  ],
+  [
+   "bo2",
+   "bo1",
+   [
+    308,
+    560
+   ],
+   [
+    270,
+    401,
+    5,
+    565,
+    581
+   ],
+   [
+    -1,
+    0.2,
+    0.24,
+    1.8
+   ]
+  ]
+ ],
+ "tails": [
+  [
+   "tl1",
+   "head",
+   [
+    202,
+    190
+   ],
+   [
+    63,
+    235,
+    5,
+    190,
+    311
+   ],
+   [
+    -1,
+    0.8,
+    0.12,
+    1.8
+   ]
+  ],
+  [
+   "tl2",
+   "tl1",
+   [
+    167,
+    321
+   ],
+   [
+    63,
+    235,
+    5,
+    321,
+    442
+   ],
+   [
+    -1,
+    0.8,
+    0.24,
+    2.2
+   ]
+  ],
+  [
+   "tl3",
+   "tl2",
+   [
+    147,
+    452
+   ],
+   [
+    63,
+    235,
+    5,
+    452,
+    573
+   ],
+   [
+    -1,
+    0.8,
+    0.36,
+    2.6
+   ]
+  ],
+  [
+   "tr1",
+   "head",
+   [
+    538,
+    187
+   ],
+   [
+    500,
+    703,
+    5,
+    187,
+    311
+   ],
+   [
+    -1,
+    -0.8,
+    0.15,
+    1.8
+   ]
+  ],
+  [
+   "tr2",
+   "tr1",
+   [
+    588,
+    321
+   ],
+   [
+    500,
+    703,
+    5,
+    321,
+    444
+   ],
+   [
+    -1,
+    -0.8,
+    0.27,
+    2.2
+   ]
+  ],
+  [
+   "tr3",
+   "tr2",
+   [
+    622,
+    454
+   ],
+   [
+    500,
+    703,
+    5,
+    454,
+    577
+   ],
+   [
+    -1,
+    -0.8,
+    0.39,
+    2.6
+   ]
+  ]
+ ],
+ "opening": [
+  279,
+  362,
+  40,
+  564,
+  683
+ ],
+ "hem": [
+  693,
+  833
+ ],
+ "tuck": [
+  "jacket",
+  500,
+  811
+ ],
+ "bare": false,
+ "specks": [
+  "jacket",
+  "legs"
+ ],
+ "scalp": true,
+ "sleeve": false,
+ "cap": 100,
+ "sewn": 100,
+ "own": [
+  "body"
+ ]
+}

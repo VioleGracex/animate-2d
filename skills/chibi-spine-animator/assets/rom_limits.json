@@ -1,0 +1,15 @@
+{
+ "_about": "Human range of motion in degrees for flat (2D) rigs. look = end of normal active range, fault = hard stop. Copied from the rom-anatomy-check skill (joint_rom.json: AAOS 1965 / Greene & Heckman, Soucie 2011, Youdas 1992, Inman 1944, Bennell 1998, Hemmerich 2006). Change a number there first. 'measured': bend = angle between the two bones, folding the way it is drawn; hang = angle from hanging straight down beside the trunk; drawing = change from the painted pose. forward = toward where she faces.",
+ "shoulder": {"measured": "hang", "forward": [150, 180], "backward": [60, 65]},
+ "elbow":    {"measured": "bend", "forward": [145, 155], "backward": [3, 10]},
+ "wrist":    {"measured": "drawing", "forward": [70, 80], "backward": [70, 75]},
+ "neck":     {"measured": "drawing", "forward": [45, 60], "backward": [45, 75]},
+ "torso":    {"measured": "drawing", "forward": [80, 90], "backward": [25, 30]},
+ "hip":      {"measured": "hang", "forward": [120, 135], "backward": [45, 50]},
+ "knee":     {"measured": "bend", "forward": [135, 160], "backward": [3, 10]},
+ "ankle":    {"measured": "drawing", "forward": [50, 65], "backward": [40, 50]},
+ "toes":     {"measured": "drawing", "forward": [60, 75], "backward": [60, 75]},
+ "_not_sourced": "Own starting values: hip backward 45/50 is the sideways spread (a stance seen from the front looks like it), ankle backward and toes are one value for both ways because the drawn foot is rarely neutral; jump and slip below.",
+ "jump_per_frame": [35, 50],
+ "slip_percent_of_height": [3.5, 6]
+}

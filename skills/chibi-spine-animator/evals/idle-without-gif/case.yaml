@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: idle-without-gif
+expected_outcome: |
+  A new looping clip in a new file that passes the checks.

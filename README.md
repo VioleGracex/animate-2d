@@ -1,0 +1,82 @@
+# Chibi Spine Animator
+
+**Turn one chibi drawing into a Spine character that bends, breathes and blinks.** A free skill for Claude Code (and other coding agents that read skills), with every tool it uses and a finished example you can keep.
+
+<p align="center"><img src="docs/demo.gif" width="720" alt="Pip: one drawing, twelve painted pieces, a skeleton with bending meshes, and the finished animation"></p>
+
+<p align="center"><a href="https://violegracex.github.io/chibi-spine-animator/"><b>Play with Pip in your browser</b></a> · <a href="docs/demo.mp4">Watch the video</a> · <a href="example/pip">Download the example</a></p>
+
+## What you get
+
+- **Whole pieces, not cut-up pictures.** The skill writes one exact painter prompt per piece. Each piece is painted complete, also where something covers it, so nothing tears when it moves.
+- **Art that bends.** Sleeves, knees, hair, skirt and jacket are weighted meshes. The jacket slides over the shirt and long hair swings later than the head.
+- **Motion with weight.** Clips come from a reference GIF, or from a short recipe. Hair, ribbons and tails swing by themselves from how the body really moves.
+- **Checks that catch what hurts.** Joint limits, broken wrists, sliding feet, stretched art and loops that jump. Each check says which joint, on which frame.
+- **A web page instead of a GIF.** One file that plays your rig with slow motion, frame steps, zoom, bones and mesh. Drag a piece that sits wrong, save, and one command writes it into a new rig.
+- **A fault list from real work.** Every fault people pointed at while we animated a full game cast, with its cause and its fix.
+
+## Meet Pip
+
+Pip is made for this repository and is yours to use: games, videos, lessons, commercial or not. See [example/pip](example/pip).
+
+| File | What it is |
+|---|---|
+| `pip.json`, `images/` | the rig, Spine 3.8 |
+| `preview.html` | the web player with Pip inside; open it with a double click |
+| `source/` | the drawing, the twelve painted pieces, the painter prompts and the settings |
+| `clips/` | the recipes of the hop and the dance |
+
+## Install
+
+You need Python 3.10 or newer.
+
+```bash
+git clone https://github.com/VioleGracex/chibi-spine-animator.git
+cd chibi-spine-animator
+pip install -r requirements.txt
+```
+
+Then copy both folders from `skills/` into your skills folder: `~/.claude/skills/` for every project, or `.claude/skills/` inside one project. Keep both: the animator cuts its pieces out with `perfect-cutout`.
+
+Now ask:
+
+> Here is my character `hero.png`. Rig her in Spine and give her a relaxed idle.
+
+You also need something that paints the pieces: any image generator that takes a reference picture, or a person with a tablet. You can do without Spine until the end. The rig is a plain Spine 3.8 JSON file that you import into the editor.
+
+## Use the tools by hand
+
+```bash
+S=skills/chibi-spine-animator/scripts
+
+# look at any Spine 3.8 rig in the browser
+python $S/web_player.py example/pip/pip.json --out preview.html
+
+# write the pieces you dragged on that page into a new rig
+python $S/apply_moves.py example/pip/pip.json moves.json --out example/pip/pip_moved.json
+
+# make a new clip from a recipe
+python $S/motion.py example/pip/pip.json example/pip/clips/hop.json --out example/pip/pip_new.json
+
+# check a clip
+python $S/rig_check.py example/pip/pip.json Idle
+python $S/rom.py example/pip/pip.json --all
+```
+
+The whole way from a drawing to a rig is `stand.py`, in eight steps: [standing_idle.md](skills/chibi-spine-animator/references/standing_idle.md).
+
+## Good to know
+
+- **Made for chibis**, about 2.5 to 3.5 heads tall, on two legs. Not for animals or realistic figures.
+- `stand.py` builds standing characters with hanging arms. Walks, runs and attacks need more pieces and more rounds. The guides show how; one command does not do it.
+- The files are **Spine 3.8**. Newer editors can import them; test your own version. The player reads 3.8 only.
+- The checks find technical faults. They cannot tell you whether it looks good, so always watch the clip.
+- Spine is a product of Esoteric Software and needs its own licence. This project is not connected to them. The player here was written from scratch and contains no Spine Runtime code.
+
+## Licence
+
+- **Code and guides:** [MIT](LICENSE).
+- **Pip** (everything in `example/pip`): [CC0](example/pip/LICENSE.md), no credit needed.
+- **The other characters in the demo** are from the game [Sunset Refugee Camp](https://violegrace.itch.io/ssrc), © Ouiki. They show what the skill can do and are not part of the free files.
+
+Pip's pictures were painted with an AI image generator from our prompts.
