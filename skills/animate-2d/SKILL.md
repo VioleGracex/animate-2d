@@ -1,11 +1,11 @@
 ---
-name: chibi-spine-animator
-description: Plan, rig, animate and refine full-body chibi characters in Spine (idle, battle idle, walk, run, attack, hurt, down, cheer), with a reference GIF or without one. Decides which body parts, hair and clothes must be separate pieces, reads the motion out of a GIF, compares rig and GIF side by side joint by joint, finds the cause of a fault, and makes the character feel alive. Use it whenever someone wants a chibi or 2D game character to move in Spine or on bones, asks what to cut into parts, says a clip looks stiff, floaty, robotic, dead or "not like the GIF", complains about a shoulder, wrist, hand, grip, knee, sleeve, collar, jacket, skirt or hair while it moves, or about a loop that jumps or pauses, even if they never say "Spine skill".
+name: animate-2d
+description: Plan, rig, animate and refine full-body 2D characters, chibi or normally built, with bones for Spine, Unity 2D bones or a web page (idle, battle idle, walk, run, attack, hurt, down, cheer), with a reference GIF or without one. Decides which body parts, hair and clothes must be separate pieces, reads the motion out of a GIF, compares rig and GIF side by side joint by joint, finds the cause of a fault, and makes the character feel alive. Use it whenever someone wants a drawing, a chibi or any 2D game character to move, in Spine, in Unity or on bones, asks what to cut into parts, says a clip looks stiff, floaty, robotic, dead or "not like the GIF", complains about a shoulder, wrist, hand, grip, knee, sleeve, collar, jacket, skirt or hair while it moves, or about a loop that jumps or pauses, even if they never say "Spine skill".
 ---
 
-# Chibi Spine animator
+# Animate 2D
 
-Goal: a chibi that looks like the approved drawing in every frame and feels alive. Three things decide it, in this order:
+Goal: a character that looks like the approved drawing in every frame and feels alive. Three things decide it, in this order:
 
 1. **Parts.** What is one painting cannot move apart. Most "bad animation" is a missing piece or a cut one.
 2. **Motion.** Weight, overlap and timing, read from a clip or built from rules.

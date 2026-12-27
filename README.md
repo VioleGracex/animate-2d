@@ -1,6 +1,6 @@
-# Chibi Spine Animator
+# Animate 2D
 
-**Turn one chibi drawing into a Spine character that bends, breathes and blinks.** A free skill for AI agents: Codex, Claude Code, Gemini CLI, Cursor, GitHub Copilot and any other agent that can read files and run Python. Every tool it uses and a finished example you can keep are included.
+**Turn one drawing into a 2D character that bends, breathes and blinks.** In your agent the command is `/animate-2d`. A free skill for AI agents: Codex, Claude Code, Gemini CLI, Cursor, GitHub Copilot and any other agent that can read files and run Python. Every tool it uses and a finished example you can keep are included.
 
 <p align="center"><img src="docs/demo.webp" width="720" alt="Pip: one drawing, twelve painted pieces, coloured bones and weights, and the finished animation"></p>
 
@@ -13,7 +13,7 @@
 - **Motion with weight.** Clips come from a reference GIF, or from a short recipe. Hair, ribbons and tails swing by themselves from how the body really moves.
 - **Checks that catch what hurts.** Joint limits, broken wrists, sliding feet, stretched art and loops that jump. Each check says which joint, on which frame.
 - **A web page instead of a GIF.** One file that plays your rig with slow motion, frame steps and zoom. Show the skeleton in colours or plain, the mesh, and the weights: every spot in the colour of the bone that moves it. Drag a piece that sits wrong, save, and one command writes it into a new rig.
-- **Spine or Unity's own bones.** The result is a Spine file. One more command turns it into a Unity prefab with Unity's own 2D bones, Sprite Skins and animation clips, no Spine needed. Notes for other tools are in [other_tools.md](skills/chibi-spine-animator/references/other_tools.md).
+- **Spine or Unity's own bones.** The result is a Spine file. One more command turns it into a Unity prefab with Unity's own 2D bones, Sprite Skins and animation clips, no Spine needed. Notes for other tools are in [other_tools.md](skills/animate-2d/references/other_tools.md).
 - **Shoes that stand on the floor.** Soles are turned flat and set on the ground line, even when the drawing shows them from slightly above.
 - **A fault list from real work.** Every fault people pointed at while we animated a full game cast, with its cause and its fix.
 
@@ -61,7 +61,7 @@ You also need something that paints the pieces: any image generator that takes a
 ## Use the tools by hand
 
 ```bash
-S=skills/chibi-spine-animator/scripts
+S=skills/animate-2d/scripts
 
 # look at any Spine 3.8 rig in the browser
 python $S/web_player.py example/pip/pip.json --out preview.html
@@ -83,11 +83,11 @@ python $S/rig_check.py example/pip/pip.json Idle
 python $S/rom.py example/pip/pip.json --all
 ```
 
-The whole way from a drawing to a rig is `stand.py`, in eight steps: [standing_idle.md](skills/chibi-spine-animator/references/standing_idle.md).
+The whole way from a drawing to a rig is `stand.py`, in eight steps: [standing_idle.md](skills/animate-2d/references/standing_idle.md).
 
 ## Good to know
 
-- **Made for chibis**, about 2.5 to 3.5 heads tall, on two legs. Not for animals or realistic figures.
+- **People on two legs.** Chibis of about 3 heads are tested best (nine finished characters). Normally built figures work too: one grown man of 7 heads went through every step, with idle, hop and dance; start those with `--figure tall`. Not for animals.
 - `stand.py` builds standing characters with hanging arms. Walks, runs and attacks need more pieces and more rounds. The guides show how; one command does not do it.
 - The files are **Spine 3.8**. Newer editors can import them; test your own version. The player reads 3.8 only.
 - The checks find technical faults. They cannot tell you whether it looks good, so always watch the clip.

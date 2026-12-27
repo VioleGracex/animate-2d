@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One command for a chibi's standing rig and idle, from an approved picture to a finished Spine 3.8 file. Do the steps in this order; each one checks itself and says what comes next.
+"""One command for a 2D character's standing rig and idle, from an approved picture to a finished Spine 3.8 file. Do the steps in this order; each one checks itself and says what comes next.
 
   python stand.py init    CHAR --still picture.jpg --key green --who girl --mood calm     new folder with character.json
   python stand.py prompts CHAR          exact painter prompts, one per piece -> CHAR/prompts.md (paint, save as CHAR/paintings/<piece>.jpg)
@@ -66,7 +66,7 @@ def prompt(v, n):
         hair=(d + ', as one hairpiece like a wig without a face', ('No tied-up tails: there the side of the crown is closed and smooth. ' if on('tails') else '') + ('No goggles: where they were, the hair is painted complete. ' if on('goggles') else '') + 'No hair behind the neck. No face, no eyes, no ear, no skin: flat background shows where the face was. Every lock is whole and has a finished pointed tip and a closed outline.'),
         back=(d + ', one closed flat curtain with pointed tips, a little darker because it lies in shade, painted complete also where head, neck and collar covered it', 'No fringe, no crown, no face, no body.'),
         body=(d + no + '; what those covered is painted complete, with a plain front', 'WITHOUT ANY ARMS and without sleeves: where the arms were, both sides are painted complete with a plain, smooth, round closed shoulder, no armhole. The neck goes on up a little to where the chin was and ends in a round top. No head, no hair, no legs.'),
-        arms=('both ARMS, separate from each other: on the viewer\'s left and on the viewer\'s right the complete arm from the shoulder down to the hand with its five fingers: ' + d, 'Each arm ends at the top in a smooth, round, closed shoulder with a dark outline, with no hole and no body attached. Between the two arms is only flat background. No torso, no collar, no straps, no head, no legs.'),
+        arms=('both ARMS, separate from each other: on the viewer\'s left and on the viewer\'s right the complete arm from the shoulder down to the hand with its five fingers: ' + d, 'Each arm ends at the top in a smooth, round, closed shoulder with a dark outline, with no hole and no body attached. Both arms stay as small as they are in the picture, at the same height and the same distance from each other, not enlarged and not spread apart; between them is only flat background. No torso, no collar, no straps, no head, no legs.'),
         legs=(d + ', with both legs and both shoes, one complete pair, with a plain straight upper edge at the waist', 'Both legs are complete up to the waist, also the part that clothes covered. No belt, no upper body, no arms.'),
         coatback=(d + ': the INSIDE BACK, one flat, plain, dark piece of cloth that hangs behind body and legs, a little narrower than the coat', 'No front halves, no sleeves, no body, no legs.'))
     for q in ('jacket', 'coat'): T[q] = (d + ', as an empty shell without sleeves: both front halves with everything on them', 'Both front edges stay open at exactly the same place and in the gap between them is flat background, no shirt, no tie, no neck. Where the sleeves were, it is painted complete with a plain, smooth, round closed shoulder on both sides, no armhole. Only the front is seen, no inner back.')
@@ -86,7 +86,7 @@ def prompts(a):
 def cutter():
     for p in [os.environ.get('PERFECT_CUTOUT', ''), f'{HERE}/../../perfect-cutout/scripts/cut.py'] + [os.path.expanduser(f'~/{d}/skills/perfect-cutout/scripts/cut.py') for d in ('.agents', '.claude', '.codex', '.gemini', '.cursor', '.copilot')]:  # the copy next to this skill first, then the usual skill folders of the different agents
         if p and os.path.exists(p): return p
-    raise Stop('the perfect-cutout skill is missing: put its folder next to chibi-spine-animator (or set PERFECT_CUTOUT to its scripts/cut.py)')
+    raise Stop('the perfect-cutout skill is missing: put its folder next to animate-2d (or set PERFECT_CUTOUT to its scripts/cut.py)')
 def cut(c, n, paint_keep=False):
     f = painting(c, n); q = f'{c}/cut/{n}.png'; os.makedirs(f'{c}/cut', exist_ok=True); st = f'{q}.from'; mark = f'{os.path.basename(f)} {int(os.path.getmtime(f))}'
     if not (os.path.exists(q) and os.path.exists(st) and open(st).read() == mark):
@@ -151,6 +151,8 @@ def guess(a):      # shares measured on six finished heroes: they differ by only
     if len(g) < 2: raise Stop('the legs touch each other at shin height: give "P" by hand (hip_l, knee_l, ankle_l, ...)')
     for s, q in zip('lr', g):
         for j, f in (('ankle', F['ankle']), ('knee', F['knee'])): yy = chin + f * T; m, wd = mid(legs, yy, q.mean()); P[f'{j}_{s}'] = [round(m), round(yy)]
+        if heads > 4.5:      # a normally built foot is long and the feet stand at different depths: measure from this foot's own sole, and take the middle of the leg above the shoe, not of the shoe
+            cut = round(sum(z.mean() for z in g) / 2); own = legs.copy(); own[:, cut:] = 0 if s == 'l' else own[:, cut:]; own[:, :cut] = 0 if s == 'r' else own[:, :cut]; yy = rows(own)[1] - 4 - (1 - F['ankle']) * T; P[f'ankle_{s}'] = [round(mid(legs, yy - .06 * T, q.mean())[0]), round(yy)]
     kl, kr = P['knee_l'][0], P['knee_r'][0]; cx = mid(body, chin + (F['waist'] - .07) * T)[0]; half = (kr - kl) / 2 * .85
     for s, d in (('l', -1), ('r', 1)): P['hip_' + s] = [round(cx + d * half), round(chin + F['socket'] * T)]
     for s in 'lr': h, k, q = (P[f'{j}_{s}'] for j in ('hip', 'knee', 'ankle')); k[0] = round(h[0] + (q[0] - h[0]) * (k[1] - h[1]) / (q[1] - h[1]) - 7)      # knee a little to the toe side of the line hip to ankle, or it folds backwards
@@ -263,7 +265,7 @@ def check(a):
     o, k = B['outline'], 100 * B['colour']; say('FAIL' if o < .95 or k < 88 else 'LOOK' if o < .985 or k < 95 else 'ok', f'rest pose: outline {o:.3f}, colour {k:.1f}%'); say('ok' if {'mouth', 'half'} <= set(B['mouths']) else 'LOOK', 'mouth: ' + ('closed, opens for a moment' if {'mouth', 'half'} <= set(B['mouths']) else 'only the drawn one. A mouth that stands open all the time looks wrong: paint "mouth" and "half"'))
     if v.get('soles', True):
         import ground_feet as G
-        H, D = G.ground(G.P.Rig(f), 'Idle', log=lambda *_: None); bad = [f'{n} {a:+.0f} units, {b:+.0f} degrees' for n, (a, b, _), _ in D if abs(a) > .006 * H or abs(b) > 3]; say('FAIL' if bad else 'ok', 'soles: ' + ('; '.join(bad) + ' off the floor: ground_feet.py' if bad else 'flat on the floor'))
+        tall_, feet = G.ground(G.P.Rig(f), 'Idle', log=lambda *_: None); bad = [f'{n} {a:+.0f} units, {b:+.0f} degrees' for n, (a, b, _), _ in feet if abs(a) > .006 * tall_ or abs(b) > 3]; say('FAIL' if bad else 'ok', 'soles: ' + ('; '.join(bad) + ' off the floor: ground_feet.py' if bad else 'flat on the floor'))
     q = [np.asarray(x).astype(np.float32) for x in small]; E = [q_[..., 3] > 20 for q_ in q]; edge = any(e[0].any() or e[:, 0].any() or e[:, -1].any() for e in E); say('LOOK' if edge else 'ok', 'picture edge: ' + ('the figure touches it' if edge else 'free')); st = [np.abs(q[i] - q[i - 1]).mean() for i in range(1, n)]; seam = np.abs(q[0] - q[-1]).mean(); say('LOOK' if seam > 1.6 * max(st) else 'ok', f'loop: step at the seam {seam:.2f}, the others {min(st):.2f} to {max(st):.2f}')
     a0 = np.asarray(still).astype(np.float32); q0 = arr(O + 'rest.png'); both = (a0[..., 3] > 250) & (q0[..., 3] > 250); df = cv2.GaussianBlur(np.abs(a0 - q0)[..., :3].mean(2) * both, (0, 0), 2.); one = (a0[..., 3] > 128) != (q0[..., 3] > 128); one = nd.binary_opening(one, iterations=2); m = nd.binary_opening((df > 24) | one, iterations=1); lb, nn = nd.label(nd.binary_dilation(m, iterations=4)); sc = [(float((np.maximum(df, 60 * one) * (lb == i))[sl].sum()), sl) for i, sl in enumerate(nd.find_objects(lb), 1)] if nn else []; sc = [z for z in sorted(sc, key=lambda z: -z[0]) if z[0] > 6000][:5]; WORST = []
     for z, sl in sc: cy, cx = (sl[0].start + sl[0].stop) / 2, (sl[1].start + sl[1].stop) / 2; r = max(60, .75 * max(sl[0].stop - sl[0].start, sl[1].stop - sl[1].start)); WORST.append((f'DIFFERENCE {len(WORST) + 1} at x {cx:.0f}, y {cy:.0f}', (cx - r, cy - r * .7, cx + r, cy + r * .7), [('approved picture', still), ('rig at rest', Image.open(O + 'rest.png').convert('RGBA')), ('rig at 1/4', big[1])]))

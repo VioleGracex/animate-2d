@@ -22,7 +22,7 @@ The still must be: approved, whole figure with room on all sides, about 1000 px 
 
 Key colour (`--key`) = the one that is nowhere on the character: green normally; blue if there is green; magenta if there is green and blue. **Eyes count.** Eyes in the key colour can be saved, but another key is better.
 
-Build (`--figure`): `chibi` is the default; `tall` for every normally built figure. The tool measures how many heads tall the picture is and slides the joints from chibi (3 heads) to grown-up (7.5 heads). The tall numbers come from normal anatomy and have **not been proven on a finished tall character yet**: look at `joints.png` twice as carefully.
+Build (`--figure`): `chibi` is the default; `tall` for every normally built figure. The tool measures how many heads tall the picture is and slides the joints from chibi (3 heads) to grown-up (7.5 heads). Tall is tested on one grown man of 7 heads (sweater, trousers, boots; idle, hop, dance); chibis on many more, so look at `joints.png` twice.
 
 Mood (`--mood`): it sets speed and size of every movement. calm = quiet, serious; lively = young, cheeky; sweet = friendly; **heavy = big, strong**; proud = cold, noble. Choose it on purpose: the default is calm.
 
