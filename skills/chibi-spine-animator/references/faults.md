@@ -80,6 +80,7 @@ Find the row, but confirm the cause (part alone, tinted layers) before changing 
 | Hand looks pasted on the weapon | whole hand in one slot above it | palm facing us: palm, weapon, fingers in three slots; see "Two hands on one handle" in anatomy.md (approved grip) |
 | Wrist looks broken though rom.py passes | hand and sleeve drawn at different angles | paint fist to sleeve as one straight forearm |
 | Repaint is worse than the first | newest version taken blindly | compare both with the approved picture, pin the better one |
+| Hand or sleeve cuts through the clothes when the arm swings in | That arm lies between two pieces of clothing (under the jacket, over the skirt), or it swings into the body | Far arm behind ALL clothes, near arm in front of all. Swing an arm that hangs beside the body outward only. Look at every tenth of a second at hip height |
 
 ## Before you show it
 Every frame seen. Shoulders, knees, open edges, hands at 2x or more. Loop watched ten times. No loose bits. Import says `Complete.` Then list what is still not perfect, first.
