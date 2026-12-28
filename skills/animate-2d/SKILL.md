@@ -76,7 +76,8 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | the shoulder is broken, something shows under it | sleeve sliding out of its socket; body painted with an armhole; two layers drawing the same outline |
 | the loop is not seamless | speed at the seam, not only equal first and last pose |
 | hair is a mess | one lock painted in two layers; swing too big |
-| the turning head is scary, not smooth, not 3D | eight views are too few for a face: 16 whole heads traced from a reference GIF, [turn_360.md](references/turn_360.md) 1b |
+| the turning head is scary, not smooth, not 3D | too few drawings: 16 whole heads traced from a reference GIF on 16 views of the body, [turn_360.md](references/turn_360.md) 1b |
+| turning head, neck and chest not synced, neck wanders | the neck is painted on the head, or head and body have another number of drawings: one neck on its own bone, then the skill `verify-turn-360` |
 | "I don't want her rotated, I want her to move while she turns", missing arm or face from behind | whole pictures swapped on stiff bones, pieces never painted for the back views: [turn_360.md](references/turn_360.md) |
 | too much | halve it. Calm clips need 1 to 2 degrees on hair |
 
@@ -98,7 +99,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | `stand.py` | standing rig with idle, from picture to Spine file, in eight checked steps (`stand_build.py`, `stand_lib.py` belong to it) |
 | `clip_frames.py` | GIF, WebP or MP4 to measuring frames; finds repeated frames, loop jumps and pauses, and the true cycle inside the clip |
 | `compare_clip.py` | same camera, same step of the move; outline score, travel per body band, zoomed pairs, rhythm round the loop |
-| `turn.py` | 360 turn from eight painted views of the body and 16 of the head (`turn_head.py`): loop, one turn each way, an idle per view; `look` and `check` belong to it |
+| `turn.py` | 360 turn from 16 painted views of the body and 16 of the head (`turn_head.py`): loop, one turn each way, an idle per view; `look` and `check` belong to it. Prove the result with the skill `verify-turn-360` |
 | `scene.py` | animated background from painted layers, one loop without a seam; `film` makes a GIF or WebP, also with a character standing in it |
 | `parts_check.py` | is the paint new? Finds pieces copied from the standing rig, also when sliced, moved or mirrored |
 | `rig_check.py` | faults that need no reference |
