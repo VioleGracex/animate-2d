@@ -39,6 +39,22 @@ Prompt that kept every piece in its place (still as reference picture):
 
 Two that go wrong: side-view legs come back as a pair (ask for ONE leg, one shoe), jackets come back with a dark armhole (ask for smooth closed cloth).
 
+## 1b. The head: 16 whole drawings, traced from a reference turn
+**A head built from the eight body views looks scary.** 45 degrees between two drawings is too far for a face: bent that much, the skull leans, the profile grows a snout, and every swap jumps. For the body eight views are fine; the head gets its own set.
+
+1. **Make a reference GIF first:** the approved front picture in, "only the head and shoulders, turning slowly and evenly all the way round on the spot, camera still, head stays round and the same size". Look at every frame. In a good one the face slides round the ball and disappears behind the edge, the skull keeps its width, and the profile is small and flat inside the hair.
+2. Take the 16 frames nearest to 0, 22.5, 45 ... degrees. Put four at a time on one 2x2 sheet on flat green and have each sheet redrawn "as if traced: same angle, place, size and outline" in the style of the approved picture. Four to a sheet keeps size, light and colour equal.
+3. **Check the angles against the guide.** The painter likes to turn "nearly front" into "front"; repaint that one alone and say what is visible (ear, which eye is narrower) and what is not (the braid on the far side).
+4. Hair, face, ear and a short neck stay in one picture. From behind the neck must go, the collar is there. When every hair tip is painted whole with its dark outline over the neck, lift the skin out along those outlines (skin colour, flood fill). Never cut at a height: that chops the tips. Tips not whole: repaint.
+5. Closed eyes: have the open sheet edited, then take **only the eye area** from it. The rest of the drawing stays the open one, so nothing flickers in a blink.
+6. Save as `heads/head_00.png` to `head_15.png` (and `head_00_blink.png` ...), all on one canvas size, crown at one height, turning axis at one x. Add to the settings:
+```json
+"heads": {"dir": "heads", "count": 16, "scale": 0.977, "axis": 300, "top": 60}
+```
+`scale` = body units per pixel of the drawing, `axis` = x the head turns round, `top` = y of the crown. The front view still needs `hair.png` and `face.png` (they say where the head sits).
+
+Before you show it, put the reference frames and the rig's frames at the same angles in two rows. `check` does not see an ugly head.
+
 ## 2. The settings
 ```json
 {"name": "ruby_turn", "height": 1035, "views": [
@@ -61,6 +77,7 @@ Clips: `Turn360` (loop), `TurnLeft`, `TurnRight` (once round, from standing to s
 ## How it holds together
 - **Every view is bound at its own joints.** Between two views the skeleton stands between their joints, so at the swap both drawings are bent to the same body. That is why the outline hardly changes.
 - **The middle slides, the edges stay.** Head, chest and skirt have bones for left edge, right edge and middle. The middle runs across while the surface turns: this reads as round.
+- **The round head** (`turn_head.py`) has five rows of bones from crown to hair ends. The outline runs smoothly through all 16 outlines, the crown stays on top, and the middle slides by the amount measured between two neighbouring drawings, so eyes and strands meet at the swap.
 - **Own angles.** Head first, then chest, hips, feet. The pieces do not all change drawing on the same frame.
 - **Feet step.** A foot on the floor does not move and keeps its drawing. It changes view in the air.
 - **Hair and hem** hang on springs, trail behind and swing past once when she stops.
@@ -69,6 +86,7 @@ Clips: `Turn360` (loop), `TurnLeft`, `TurnRight` (once round, from standing to s
 | See | Cause | Fix |
 |---|---|---|
 | looks like a slideshow | pictures swapped on stiff bones | this builder; never fade one drawing into the next |
+| the head is scary, leans, grows a snout, turns in jerks | head taken from the eight body views | 16 whole heads traced from a reference turn (1b) |
 | arm or face missing in back views | the piece was not painted, or lies behind the jacket | paint it; in back views arms lie on top of the jacket |
 | dark hole at the shoulder | armhole painted on the jacket | repaint the jacket with a closed shoulder |
 | one view jumps in size | that view was painted at another scale | repaint the view; do not stretch it |

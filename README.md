@@ -11,7 +11,7 @@
 | | From | You get |
 |---|---|---|
 | **A character** | one drawing | a rig with bones and clips: idle first, then walk, attack, hop, dance and more |
-| **A 360 turn** | eight painted views | one rig that turns with a leading head, stepping feet and trailing hair, plus an idle for every side ([guide](skills/animate-2d/references/turn_360.md)) |
+| **A 360 turn** | eight painted views, and 16 of the head for a smooth, round turn | one rig that turns with a leading head, stepping feet and trailing hair, plus an idle for every side ([guide](skills/animate-2d/references/turn_360.md)) |
 | **A living background** | five to nine painted layers | one loop without a seam: wind, clouds, turning sails, petals, depth ([guide](skills/animate-2d/references/backgrounds.md)) |
 
 <p align="center"><img src="docs/meadow.webp" width="600" alt="Pip stands in a meadow: the windmill turns, clouds pass, grass and tree move in the wind, petals fall"></p>

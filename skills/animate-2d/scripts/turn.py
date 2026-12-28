@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 from scipy.interpolate import CubicSpline
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import turn_head
 
 SIDES = 'lr'; PAR = 'ab'
 SLOTS = ['back', 'arm_l_far', 'arm_r_far', 'leg_l_far', 'leg_r_far', 'leg_l', 'leg_r', 'jacket_far', 'body', 'arm_l_mid', 'arm_r_mid', 'jacket', 'bow', 'arm_l_near', 'arm_r_near', 'face', 'hair']
@@ -146,6 +147,17 @@ def still(f, a, near_a=None):      # world place of every bone for a body that s
     return W
 
 
+HD = None      # the round head (turn_head.py), when the settings have "heads"
+def use_heads(cfg, V, base):
+    global HD, TREE, IX
+    if 'heads' not in cfg: return
+    v = V[0]; HD = turn_head.Heads(cfg['heads'], base, v.oy - box(v.L['hair'][..., 3] > 90)[1], v.J['chin'], resized); HD.y0 = float(v.J['neck'][1])
+    TREE = [q for q in TREE if q[0][:5] not in ('head_', 'hair_')] + HD.tree(); IX = {n: i for i, (n, _) in enumerate(TREE)}
+def round_head(w, a, tip=None):      # puts the lattice of the head on the head bone
+    for n, (x, y) in HD.pose(a).items():
+        d = tip.get(n[-1], (0, 0)) if tip and n[2] == str(len(HD.y) - 1) else tuple(.35 * q for q in tip.get(n[-1], (0, 0))) if tip and n[2] == str(len(HD.y) - 2) and n[-1] in 'lr' else (0, 0); w[n] = w['head'] @ M(x + d[0], y - HD.y0 + d[1])
+
+
 # ---------------------------------------------------------------- weighted meshes
 def grid(a, cell):      # triangles over everything painted, holes left open
     al = a[..., 3] > 8; x0, y0, x1, y1 = box(al); x0, y0, x1, y1 = max(0, x0 - 2), max(0, y0 - 2), min(a.shape[1], x1 + 2), min(a.shape[0], y1 + 2); nx, ny = max(1, round((x1 - x0) / cell)), max(1, round((y1 - y0) / cell)); X, Y = np.linspace(x0, x1, nx + 1), np.linspace(y0, y1, ny + 1); fat = nd.binary_dilation(al, iterations=2); idx, P, F = {}, [], []
@@ -200,6 +212,13 @@ def mesh(v, slot, a, par, inv):
         for n, g in q.items(): l = inv[n] @ p; V += [IX[n], round(float(l[0]), 2), round(float(l[1]), 2), round(g, 4)]
     x0, y0, x1, y1 = b; uv = np.round((P - [x0, y0]) / [x1 - x0, y1 - y0], 5)
     return dict(type='mesh', uvs=uv.ravel().tolist(), triangles=[int(i) for i in F], vertices=V, hull=0, width=int(x1 - x0), height=int(y1 - y0)), a[y0:y1, x0:x1]
+def head_mesh(i, a):
+    P, F, b = grid(a, 22); V = []
+    B = HD.rest(i)
+    for px, py in P:
+        x, y = px - HD.axis, HD.crown + HD.top - py; q = HD.weights(i, x, y); V.append(len(q))
+        for n, g in q.items(): V += [IX[n], round(float(x - B[n][0]), 2), round(float(y - B[n][1]), 2), round(float(g), 4)]
+    x0, y0, x1, y1 = b; uv = np.round((P - [x0, y0]) / [x1 - x0, y1 - y0], 5); return dict(type='mesh', uvs=uv.ravel().tolist(), triangles=[int(k) for k in F], vertices=V, hull=0, width=int(x1 - x0), height=int(y1 - y0)), a[y0:y1, x0:x1]
 def melt_cap(v, s):      # the top of a sleeve that lies ON the jacket loses its outline there, or the shoulder is drawn twice
     a, j = v.L['arm_' + s], v.L['jacket']; J = v.J; inside = nd.distance_transform_edt(j[..., 3] > 200); yy = v.oy - np.arange(a.shape[0]); high = smooth((yy - (J['elbow_' + s][1] + .35 * (J['shoulder_' + s][1] - J['elbow_' + s][1]))) / 30)[:, None]; own = nd.distance_transform_edt(a[..., 3] > 60)
     a = a.copy(); a[..., 3] *= 1 - high * smooth((inside - 7) / 6) * (1 - smooth((own - 5) / 9)); v.L['arm_' + s] = a
@@ -227,7 +246,7 @@ class Motion:      # everything as arrays over time; angle in degrees, grows whe
     def __init__(s, T, n): s.t = np.linspace(0, T, n); s.n = n; s.T = T
 def turn_loop(cfg):
     m = Motion(cfg.get('loop_seconds', 4.), int(cfg.get('loop_seconds', 4.) * 30) + 1); u = m.t / m.T; a = 360 * u; beat = 2 * np.pi * a / 45
-    m.body = a - 3.2 * np.sin(beat); m.head = m.body + 13 + 6 * np.sin(beat + 1.2) + 4 * np.sin(2 * np.pi * u); m.hip = m.body - 5 + 2.5 * np.sin(beat - .8); m.loop = True; m.plan = LOOP; m.level = 1.; return m
+    m.body = a - 3.2 * np.sin(beat); m.head = m.body + 13 + 6 * np.sin(beat + 1.2) + 4 * np.sin(2 * np.pi * u); m.hip = m.body - 5 + 2.5 * np.sin(beat - .8); m.head = a + 9 if HD else m.head; m.loop = True; m.plan = LOOP; m.level = 1.; return m      # a round head turns at one even speed, a little ahead
 def turn_once(cfg, back=False):
     T = cfg.get('once_seconds', 2.6); m = Motion(T, int(T * 30) + 1); k = np.array([0, .10, .17, .5, .80, .87, .94, 1]) * T; from_ = CubicSpline
     a = np.interp(m.t, k, [0, -5, 0, 185, 352, 363, 361, 360]); a = nd.gaussian_filter1d(a, 2.2, mode='nearest'); h = np.interp(m.t, np.array([0, .05, .12, .5, .74, .82, .9, 1]) * T, [0, -3, 24, 210, 358, 366, 361, 360]); m.body, m.head, m.hip = a, nd.gaussian_filter1d(h, 2.2, mode='nearest'), nd.gaussian_filter1d(np.interp(m.t - .05, m.t, a), 1.5, mode='nearest'); m.loop = False; m.plan = ONCE; m.level = 1.
@@ -256,7 +275,7 @@ def bones_of(m, f, V, cfg):      # list of {bone: world matrix} over time
     for i in range(n):
         a = m.body[i]; w = {'root': M(0, 0)}; o = W[i]; S = WS[i]; h0 = o['hip'][:2, 2]; hip = M(S['hip'][0, 2] + hx[i], S['hip'][1, 2] + hy[i], roll[i]); w['hip'] = hip; carry = lambda frame, rest, p: frame @ np.linalg.inv(rest) @ p
         up = M(o['torso'][0, 2] + hx[i], o['torso'][1, 2] + hy[i], roll[i] * -.6 + (.7 * math.sin(2 * math.pi * m.t[i] / m.T) if not m.level else way * -1.2 * fly[i])); w['torso'] = up; breath = (1.9 if not m.level else 1.2) * br[i]
-        neck = carry(up, o['torso'], WH[i]['neck'] if 'neck' in WH[i] else o['head']); hr = (1.3 * math.sin(2 * math.pi * m.t[i] / m.T - .8)) if not m.level else way * 2.2 * sind(2 * a + 40) * min(1, fly[i]); w['head'] = M(neck[0, 2], neck[1, 2] + breath * .8, hr)
+        neck = carry(up, o['torso'], M(o['head'][0, 2], HD.y0) if HD else o['head']); hr = (1.3 * math.sin(2 * math.pi * m.t[i] / m.T - .8)) if not m.level else way * 2.2 * sind(2 * a + 40) * min(1, fly[i]); w['head'] = M(neck[0, 2], neck[1, 2] + breath * .8, hr)
         for g, base, frame, src, yaw in (('chest', 'torso', w['torso'], o, m.body[i]), ('skirt', 'hip', w['hip'], S, m.hip[i]), ('head', 'head', w['head'], WH[i], m.head[i])):
             half = (src[f'{g}_r'][0, 2] - src[f'{g}_l'][0, 2]) / 2; R = half * cfg.get('round', dict(head=.80, chest=.72, skirt=.72)).get(g, .75)
             hl = (src[f'{LOW[g]}_r'][0, 2] - src[f'{LOW[g]}_l'][0, 2]) / 2; Rl = hl * .75
@@ -276,6 +295,7 @@ def bones_of(m, f, V, cfg):      # list of {bone: world matrix} over time
             base = r['thigh'] + (r['ankle'] - r['thigh']) * u; kn = kn + (r['knee'] - base); short = max(0., (l1 + l2) - d); kn = kn + np.array([-sind(y) * math.sqrt(max(0., short * (l1 + l2) * .5)) * .8 + .12 * lf * 40 * lat, .10 * short])
             r1, r2 = ang(r['knee'] - r['thigh']), ang(r['ankle'] - r['knee']); w[f'thigh_{s}'] = M(*top, ang(kn - top)); w[f'shin_{s}'] = M(*kn, ang(ank - kn))
         out.append(w)
+    was = [{q: w[f'hair_{q}'][:2, 2].copy() for q in 'lrab'} for w in out]
     # loose ends: springs on what really moved, plus the pull outward of a fast turn
     for g, low, hz, dmp, amt, lim in (('chest', 'hem', 2.6, .5, .35, 9), ('skirt', 'skirt_low', 1.9, .32, .55, 20), ('head', 'hair', 1.7, .30, .60, 22)):
         x = np.array([w[f'{g}_l'][0, 2] + w[f'{g}_r'][0, 2] for w in out]) / 2; y = np.array([w[f'{g}_l'][1, 2] for w in out]); sx = np.clip(swing(x, dt, hz, dmp, m.loop) * amt * k, -lim, lim); sy = np.clip(swing(y, dt, hz * 1.2, dmp, m.loop) * amt * .8 * k, -lim * .6, lim * .6); out_ = late(fly, .10) * dict(hem=3, skirt_low=13, hair=10)[low] * k * m.level; surf = -way * late(np.gradient(fly, dt) if not m.loop else fly * (.55 + .45 * np.sin(8 * 2 * np.pi * m.t / m.T - 1.3)), .06) * dict(hem=2, skirt_low=9, hair=9)[low] * k * m.level * (1 if m.loop else .25)
@@ -284,6 +304,7 @@ def bones_of(m, f, V, cfg):      # list of {bone: world matrix} over time
         for i, w in enumerate(out):
             for j, q in enumerate(('l', 'r', 'a', 'b')):
                 d = -1 if q == 'l' else 1 if q == 'r' else 0; wob = idle_ * math.sin(2 * math.pi * m.t[i] / m.T - 1.5 - .35 * d); dx = sx[i] + d * out_[i] - (surf[i] if q in PAR else .3 * surf[i]) + wob; w[f'{low}_{q}'][:2, 2] += [dx, sy[i] + .35 * out_[i]]; turn = math.degrees(dx / 90.) * .5; p = w[f'{low}_{q}'][:2, 2].copy(); w[f'{low}_{q}'] = M(*p, math.degrees(math.atan2(w[f'{low}_{q}'][1, 0], w[f'{low}_{q}'][0, 0])) + turn)
+    if HD: [round_head(w, m.head[i], {q: w[f'hair_{q}'][:2, 2] - was[i][q] for q in 'lrab'}) for i, w in enumerate(out)]
     return out, F
 def still_leg(f, s, y): return dict(thigh=f('thigh_' + s, y), knee=f('knee_' + s, y), ankle=f('ankle_' + s, y))
 def thin(T, Y, tol):
@@ -321,6 +342,10 @@ def switches(m, F, V, have, blinks):      # which drawing is on screen, slot by 
             for k in (vl if s == 'l' else vr):
                 v = V[k]; far = sind(v.angle) * (1 if s == 'l' else -1) < -.1; names.append(f'{v.name}_leg_{s}' if far == slot.endswith('far') else None)
         else: names = [f'{V[k].name}_{slot}' if f'{V[k].name}_{slot}' in have[slot] else None for k in (vh if slot in ('face', 'hair', 'back') else vb)]
+        if HD and slot in ('face', 'back'): continue
+        if HD and slot == 'hair':
+            N, hp = HD.names(), HD.pick(np.interp(fine, m.t, m.head)); names = [N[k] for k in hp]
+            for t0 in blinks: names = [f'{N[hp[i]]}_blink' if t0 <= fine[i] < t0 + .12 and hp[i] in HD.blink else x for i, x in enumerate(names)]
         if slot == 'face':
             for t0 in blinks:
                 for i in np.where((fine >= t0) & (fine < t0 + .12))[0]:
@@ -347,15 +372,18 @@ def prepare(path):
     return cfg, V, f
 def build(path, out):
     if os.path.exists(os.path.join(out, 'APPROVED.txt')): sys.exit(f'ERROR: {out} is approved. Give a new folder.')
-    cfg, V, f = prepare(path); os.makedirs(os.path.join(out, 'images'), exist_ok=True); have = {s: {} for s in SLOTS}
+    cfg, V, f = prepare(path); os.makedirs(os.path.join(out, 'images'), exist_ok=True); have = {s: {} for s in SLOTS}; use_heads(cfg, V, os.path.dirname(os.path.abspath(path)))
+    if HD:
+        for i, nm, a in [(i, n, HD.im[i]) for i, n in enumerate(HD.names())] + [(i, HD.names()[i] + '_blink', a) for i, a in HD.blink.items()]: m, im = head_mesh(i, a); have['hair'][nm] = m; Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'images', nm + '.png'))
     for i, v in enumerate(V):
         inv = {n: np.linalg.inv(w) for n, w in still(f, v.angle).items()}; par = PAR[i % 2]
         for n, a in v.L.items():
+            if HD and n in ('face', 'hair', 'back', 'blink'): continue
             slot = 'face' if n == 'blink' else n + '_' + layer(v, n[4]) if n.startswith('arm') else n + ('_far' if n.startswith('leg') and sind(v.angle) * (1 if n[4] == 'l' else -1) < -.1 else ''); m, im = mesh(v, 'face' if n == 'blink' else n, a, par, inv); nm = f'{v.name}_{n}'; have[slot][nm] = m; Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(os.path.join(out, 'images', nm + '.png'))
             if n.startswith('arm'):      # a side view next door may need this arm behind the body
                 for q in (V[i - 1], V[(i + 1) % len(V)]):
                     if n not in q.L: have[f'{n}_far'][nm] = m
-    W0 = still(f, 0); setup, bones = {}, []
+    W0 = still(f, 0); W0.update(head=M(W0['head'][0, 2], HD.y0)) if HD else None; round_head(W0, 0) if HD else None; setup, bones = {}, []
     for n, p in TREE:
         l = np.linalg.inv(W0[p]) @ W0[n] if p else W0[n]; setup[n] = (l[0, 2], l[1, 2], ang((l[0, 0], l[1, 0]))); b = dict(name=n)
         if p: b.update(parent=p, x=round(float(l[0, 2]), 3), y=round(float(l[1, 2]), 3), rotation=round(setup[n][2], 3))
@@ -365,7 +393,7 @@ def build(path, out):
         for n, a, b in (('up', 'shoulder', 'elbow'), ('fore', 'elbow', 'wrist'), ('hand', 'wrist', 'finger'), ('thigh', 'thigh', 'knee'), ('shin', 'knee', 'ankle')): bones[IX[f'{n}_{s}']]['length'] = round(float(np.linalg.norm(f(f'{b}_{s}', 0) - f(f'{a}_{s}', 0))), 2)
     clips = {'Turn360': (turn_loop(cfg), (.28, 3.40)), 'TurnLeft': (turn_once(cfg), (.12, 2.12)), 'TurnRight': (turn_once(cfg, True), (.12, 2.12))}; clips.update({f'Idle_{v.name}': (idle(cfg, v.angle), (1.9,)) for v in V}); an = {}
     for c, (m, bl) in clips.items(): Ws, F = bones_of(m, f, V, cfg); an[c] = dict(slots=switches(m, F, V, have, bl), bones=keyed(m, Ws, setup))
-    first = an['Idle_' + V[0].name]['slots']; slots = [dict(name=s, bone='head' if s in ('face', 'hair', 'back') else 'hip' if s.startswith('leg') else 'torso', **({'attachment': first[s]['attachment'][0]['name']} if first[s]['attachment'][0]['name'] else {})) for s in SLOTS]
+    first = an['Idle_' + V[0].name]['slots']; slots = [dict(name=s, bone='head' if s in ('face', 'hair', 'back') else 'hip' if s.startswith('leg') else 'torso', **({'attachment': first[s]['attachment'][0]['name']} if first[s]['attachment'][0]['name'] else {})) for s in SLOTS if s in first]
     rig = dict(skeleton=dict(spine='3.8.75', images='./images/'), bones=bones, slots=slots, skins=[dict(name='default', attachments={s: a for s, a in have.items() if a})], animations=an); p = os.path.join(out, cfg['name'] + '.json'); json.dump(rig, open(p, 'w', encoding='utf-8'), separators=(',', ':'))
     print(f'wrote {p}: {len(V)} views, {len(bones)} bones, {sum(len(a) for a in have.values())} meshes, clips {", ".join(an)}')
 def look(path, out):
