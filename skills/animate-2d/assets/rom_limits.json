@@ -10,6 +10,7 @@
  "ankle":    {"measured": "drawing", "forward": [50, 65], "backward": [40, 50]},
  "toes":     {"measured": "drawing", "forward": [60, 75], "backward": [60, 75]},
  "_not_sourced": "Own starting values: hip backward 45/50 is the sideways spread (a stance seen from the front looks like it), ankle backward and toes are one value for both ways because the drawn foot is rarely neutral; jump and slip below.",
+ "sideways": {"_about": "arm lifted out to the side, only with --side: shoulder abduction AAOS 180; the elbow is the same hinge as elbow.forward, the turned upper arm lets the forearm point up", "shoulder": [170, 180], "elbow": [145, 155]},
  "jump_per_frame": [35, 50],
  "slip_percent_of_height": [3.5, 6]
 }

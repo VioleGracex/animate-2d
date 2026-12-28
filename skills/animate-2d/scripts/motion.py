@@ -73,7 +73,9 @@ def timelines(t, P):
 def add_loose(R, name, rec, t, P):      # each hanging part is a damped swing driven by how its root really moves in this clip
     T, loop = rec['length'], rec.get('loop', True); fine = 8; dt = (t[1] - t[0]) / fine; n = (len(t) - 1) * fine; W0 = R.pose('', 0); ang = lambda M: math.atan2(M[1, 0], M[0, 0]); report = []
     for b, q in rec.get('loose', {}).items():
-        i = R.ix[b]; par = R.par[i]; R.d['animations'][name] = dict(bones=timelines(t, P)); Ws = [R.pose(name, x) for x in t]; pos = np.array([W[i][:2, 2] for W in Ws]); turn = np.unwrap([ang(W[par]) - ang(W0[par]) for W in Ws]); a0 = ang(W0[i])
+        i = R.ix[b]; par = R.par[i]; R.d['animations'][name] = dict(bones=timelines(t, P)); need = {i}; j = par
+        while j >= 0: need.add(j); j = R.par[j]
+        need = None if any(R.ix[n] in need for k in R.d.get('ik', []) for n in k['bones']) else need; Ws = [R.pose(name, x, only=need) for x in t]; pos = np.array([W[i][:2, 2] for W in Ws]); turn = np.unwrap([ang(W[par]) - ang(W0[par]) for W in Ws]); a0 = ang(W0[i])
         tf = np.arange(n) * dt; per = dict(period=T) if loop else {}; X, Y, F = (np.interp(tf, t, z, **per) for z in (pos[:, 0], pos[:, 1], turn)); w0, z, L, follow = 2 * math.pi * q.get('hz', 2.4), q.get('damp', .3), q.get('length', 90), q.get('follow', 1.)
         def smooth(v):      # 60 ms: keys are straight lines, their corners are not real forces
             k = max(1, int(.06 / dt)) | 1; ker = np.hanning(k + 2)[1:-1]; ker /= ker.sum(); return np.convolve(np.pad(v, k // 2, mode='wrap' if loop else 'edge'), ker, 'valid')

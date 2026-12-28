@@ -1,0 +1,10 @@
+{"name":"meadow","width":1344,"height":756,"seconds":8,"camera":14,"stand":[560,668],"stand_depth":0.7,
+"layers":[
+{"name":"sky","file":"layers/sky.png","x":672,"y":378},
+{"name":"cloud2","file":"layers/cloud2.png","x":980,"y":150,"scale":0.45,"depth":0.05,"move":{"type":"drift","turns":-1,"gap":60}},
+{"name":"cloud1","file":"layers/cloud1.png","x":300,"y":165,"scale":0.5,"depth":0.1,"move":{"type":"drift","turns":-1}},
+{"name":"mill","file":"layers/mill.png","x":1040,"y":405,"scale":0.42,"depth":0.25},
+{"name":"sails","file":"layers/sails.png","x":1040,"y":350,"scale":0.4,"depth":0.25,"move":{"type":"spin","turns":0.5,"steps":4}},
+{"name":"tree","file":"layers/tree.png","x":205,"y":375,"scale":0.62,"depth":0.45,"move":{"type":"sway","angle":1.3,"cycles":2,"foot":0.2}},
+{"name":"petals","file":"layers/petal.png","x":0,"y":0,"depth":0.7,"move":{"type":"fall","count":12,"size":[12,22],"wind":-260}},
+{"name":"grass","file":"layers/grass.png","x":672,"y":677,"depth":1,"scale":0.95,"move":{"type":"sway","columns":8,"angle":2.6,"cycles":2}}]}

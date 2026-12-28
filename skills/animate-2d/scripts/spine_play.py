@@ -43,10 +43,11 @@ class Rig:
     def img(s, n):
         if n not in s.tex: a = np.asarray(Image.open(os.path.join(s.dir, n + '.png')).convert('RGBA')).astype(np.float32); a = a.copy(); a[..., :3] *= a[..., 3:] / 255; s.tex[n] = a
         return s.tex[n]
-    def pose(s, anim, t, mix=None):
+    def pose(s, anim, t, mix=None, only=None):      # only = set of bone numbers (with all their parents): the rest is skipped, much faster
         def loc(an, t):
             A = s.d['animations'].get(an, {}).get('bones', {}); L = []
-            for b in s.B:
+            for bi, b in enumerate(s.B):
+                if only is not None and bi not in only: L.append([0, 0, 0, 1, 1]); continue
                 a = A.get(b['name'], {}); r = track(a.get('rotate'), t, ['angle'], [0])[0]; x, y = track(a.get('translate'), t, ['x', 'y'], [0, 0]); sx, sy = track(a.get('scale'), t, ['x', 'y'], [1, 1]); L.append([b.get('x', 0) + x, b.get('y', 0) + y, b.get('rotation', 0) + r, b.get('scaleX', 1) * sx, b.get('scaleY', 1) * sy])
             return np.array(L, float)
         L = loc(anim, t)
@@ -54,12 +55,15 @@ class Rig:
         W = [None] * len(L)
         def upd(i):
             x, y, r, sx, sy = L[i]; c, n = math.cos(math.radians(r)), math.sin(math.radians(r)); M = np.array([[c * sx, -n * sy, x], [n * sx, c * sy, y], [0, 0, 1]]); W[i] = M if s.par[i] < 0 else W[s.par[i]] @ M
-        for i in range(len(L)): upd(i)
+        for i in range(len(L)):
+            if only is None or i in only: upd(i)
         s.reach = {}
+        if only is not None and not any(s.ix[n] in only for k in s.d.get('ik', []) for n in k['bones']): return W
         for k in sorted(s.d.get('ik', []), key=lambda k: k.get('order', 0)):
             a, b = [s.ix[n] for n in k['bones']]; tx, ty = W[s.ix[k['target']]][:2, 2]; P = np.linalg.inv(W[s.par[a]]); px, py, _ = P @ [tx, ty, 1]; dx, dy = px - L[a][0], py - L[a][1]; l1 = math.hypot(L[b][0], L[b][1]) * L[a][3]; l2 = s.B[b]['length'] * L[b][3] * L[a][3]; D = math.hypot(dx, dy); s.reach[k['name']] = D / (l1 + l2); D = min(max(D, abs(l1 - l2) + .01), l1 + l2 - .01); q = 1 if k.get('bendPositive', True) else -1
             e = math.acos(max(-1, min(1, (D * D - l1 * l1 - l2 * l2) / (2 * l1 * l2)))) * q; L[a][2] = math.degrees(math.atan2(dy, dx) - math.atan2(l2 * math.sin(e), l1 + l2 * math.cos(e))); L[b][2] = math.degrees(e)
-            for i in range(a, len(L)): upd(i)
+            for i in range(a, len(L)):
+                if only is None or i in only: upd(i)
         return W
     def draw(s, anim, t, skins, size, origin, scale=1., ss=2, mix=None):
         W = s.pose(anim, t, mix); w, h = size[0] * ss, size[1] * ss; S = np.array([[scale * ss, 0, origin[0] * ss], [0, -scale * ss, origin[1] * ss], [0, 0, 1]]); C = np.zeros((h, w, 4), np.float32); AT = {}

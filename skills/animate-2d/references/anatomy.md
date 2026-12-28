@@ -19,7 +19,7 @@ Contents: limits, wrist and grip, shoulder, elbow, knee and foot, neck and spine
 | Neck, tilt | 40 | 20 look, 32 broken | paint another head angle |
 | Torso, bend | 30 back, 80 forward | 15 | split chest and belly |
 
-Forearm twist (palm up to palm down, about 80 each way) **cannot** be shown by turning a flat picture: it shows another side of the hand. That always needs a second hand painting.
+Forearm twist (palm up to palm down, about 80 each way) **cannot** be shown by turning a flat picture: it shows another side of the hand. That always needs another hand painting: read [hands.md](hands.md), it has the set to paint, which side shows in which pose, and how to swap. `scripts/hand_check.py` finds the places where it is missing.
 
 ## Wrist and grip: the fault that slips through
 A hand on a weapon follows the weapon; the forearm follows the elbow. Nothing ties the two together, so the wrist can fold right over while arm length, loop and grip are all "ok". It happened on our first bat swing: the bat turned 110 degrees, the hands went with it, the forearm did not, and the near wrist ended 105 degrees from its drawing with a black crease across it.
@@ -55,6 +55,7 @@ python scripts/test_rom.py RIG.json                   # after any change to the 
 - **Judged, pass / look / fail per joint, every frame:** shoulder, elbow, wrist, neck, torso, hip, knee, ankle, toes. End of range both ways, bending the wrong way, a jump of more than 50 degrees in one frame, a joint slipping out of its place.
 - **FAIL** is never shipped and never fixed by raising a limit: change the pose. **NOT JUDGED** (exit 2) is not a pass: name the bones with `--bones`.
 - **Sweep** bends each joint a little both ways on the still pose. Look for creases, torn corners, gaps, shadows painted into the cloth below. Fix the piece or its weights before animating. Hands on a weapon and planted feet stay behind there, that torn end is not a fault.
+- **An arm lifted out to the side** (wave, spread arms) looks like an arm swung behind the back to the check and fails as `WRONG WAY`. Look first; if it really goes sideways, run that clip with `--side near`. Never use it for a run or a swing.
 - **What it cannot see:** twist (palm up or down), depth, a limb through the body, a hand painted wrong. That needs your eyes at 2x.
 - Limits and their sources: `assets/rom_limits.json`.
 

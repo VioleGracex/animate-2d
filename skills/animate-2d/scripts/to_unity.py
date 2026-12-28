@@ -71,7 +71,7 @@ def bake(rig, name, skins, fps):
                 if len(k) > 1 or abs(Y[0] - bones[i]['at'][j]) > tol: tr.append(dict(bone=i, what=j, time=r3(T[k]), value=r3(Y[k])))
         sw = [dict(picture=i, time=[0.] * (not K or K[0].get('time', 0) > 0) + [round(k.get('time', 0), 4) for k in K], on=[int(p['shown'])] * (not K or K[0].get('time', 0) > 0) + [int(k['name'] == p['name']) for k in K]) for i, p in enumerate(pics) for K in [A.get('slots', {}).get(p['slot'], {}).get('attachment')] if K]
         co = [dict(picture=i, time=[round(k.get('time', 0), 4) for k in K], rgba=[int(k['color'][q:q + 2], 16) / 255 for k in K for q in (0, 2, 4, 6)]) for i, p in enumerate(pics) for K in [A.get('slots', {}).get(p['slot'], {}).get('color')] if K]
-        clips.append(dict(name=c, length=round(n, 4), loop=bool(np.abs(L[0, :, [0, 1, 3, 4]] - L[-1, :, [0, 1, 3, 4]]).max() < .5 and np.abs((L[0, :, 2] - L[-1, :, 2] + 180) % 360 - 180).max() < .5), tracks=tr, switches=sw, colors=co))
+        clips.append(dict(name=c, length=round(n, 4), loop=c == 'Loop' or bool(np.abs(L[0, :, [0, 1, 3, 4]] - L[-1, :, [0, 1, 3, 4]]).max() < .5 and np.abs((L[0, :, 2] - L[-1, :, 2] + 180) % 360 - 180).max() < .5), tracks=tr, switches=sw, colors=co))
     return dict(format='rig2d 1', name=name, unitsPerPixel=.01, bones=bones, pictures=pics, clips=clips), worst
 def lost(rig): return [w for w, t in (('transform constraints', rig.d.get('transform')), ('path constraints', rig.d.get('path')), *((f'{c}: {k}', a.get(k)) for c, a in rig.d['animations'].items() for k in ('events', 'deform', 'drawOrder', 'draworder', 'ik'))) if t]
 if __name__ == '__main__':

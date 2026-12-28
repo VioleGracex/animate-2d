@@ -5,7 +5,7 @@ The rig is built once. Where it goes is the last step.
 | Goes to | How | Tested? |
 |---|---|---|
 | **Spine** 3.8 and newer | the `.json` and `images/` from `stand.py build`: import in Spine, or load it with a Spine runtime | yes, this is the main road |
-| **Unity's own 2D bones** (2D Animation package, no Spine, no licence) | `to_unity.py`, below | yes: Unity 6000.7 with 2D Animation 17.0.4 |
+| **Unity's own 2D bones** (2D Animation package, no Spine, no licence) | `to_unity.py`, below | yes: Unity 6000.7 with 2D Animation 17.0.4; standing figures, a 360 turn and a moving background look the same there as in our player |
 | **A web page** | `web_player.py` writes one HTML file | yes |
 | **GIF, PNG frames** | `spine_play.py RIG.json CLIP --out frames --gif a.gif` | yes |
 | Godot, DragonBones, Live2D, After Effects, Blender | from `NAME.rig2d.json`, below | **no. Say so to the person** before you start, and compare frames afterwards |
@@ -18,6 +18,7 @@ python scripts/to_unity.py RIG.json --out UnityReady/Ruby --name Ruby [--skins o
 ```
 1. Copy the folder `Ruby` into the project's `Assets`. The project needs Unity 6 and the package **2D Animation** (Package Manager, Unity Registry).
 2. Click `Ruby.rig2d.json`, then **Tools > 2D Rig > Import selected**.
+   Backgrounds (`scene.py`) and turns (`turn.py`) go the same way. The clips `Loop` and `Turn360` arrive as looping clips.
 3. You get `Ruby.prefab` (bones, one Sprite Skin per picture), one Animation Clip per clip and an Animator Controller. Drag the prefab into the scene and press Play.
 
 Good to know:

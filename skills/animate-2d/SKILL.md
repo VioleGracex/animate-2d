@@ -1,6 +1,6 @@
 ---
 name: animate-2d
-description: Plan, rig, animate and refine full-body 2D characters, chibi or normally built, with bones for Spine, Unity 2D bones or a web page (idle, battle idle, walk, run, attack, hurt, down, cheer), with a reference GIF or without one. Decides which body parts, hair and clothes must be separate pieces, reads the motion out of a GIF, compares rig and GIF side by side joint by joint, finds the cause of a fault, and makes the character feel alive. Use it whenever someone wants a drawing, a chibi or any 2D game character to move, in Spine, in Unity or on bones, asks what to cut into parts, says a clip looks stiff, floaty, robotic, dead or "not like the GIF", complains about a shoulder, wrist, hand, grip, knee, sleeve, collar, jacket, skirt or hair while it moves, or about a loop that jumps or pauses, even if they never say "Spine skill".
+description: Plan, rig, animate and refine 2D characters and backgrounds with bones for Spine, Unity 2D bones or a web page. Characters chibi or normally built (idle, battle idle, walk, run, attack, hurt, down, cheer), with a reference GIF or without one; a full 360 turnaround that is really animated; looping animated backgrounds (wind, clouds, windmill, petals, parallax). Decides which body parts, hair and clothes must be separate pieces, reads the motion out of a GIF, compares rig and GIF side by side joint by joint, finds the cause of a fault, and makes the character feel alive. Use it whenever someone wants a drawing, a chibi or any 2D game character to move or to turn round (360, turnaround, rotate, all angles), wants a painted background or scene to move, in Spine, in Unity or on bones, asks what to cut into parts, says a clip looks stiff, floaty, robotic, dead or "not like the GIF", complains about a shoulder, wrist, hand, grip, knee, sleeve, collar, jacket, skirt or hair while it moves, or about a loop that jumps or pauses, even if they never say "Spine skill".
 ---
 
 # Animate 2D
@@ -28,6 +28,9 @@ Goal: a character that looks like the approved drawing in every frame and feels 
 | Character picture and a GIF of the move | Steps 1 to 6; motion from [references/match_a_gif.md](references/match_a_gif.md) |
 | Character picture, no GIF | Steps 1 to 6; motion from [references/without_a_gif.md](references/without_a_gif.md) |
 | A rig that moves badly | Step 5 first, then [references/faults.md](references/faults.md) |
+| A character that must turn round, or be seen from all sides | [references/turn_360.md](references/turn_360.md), `scripts/turn.py` |
+| A background, a scene, a menu picture that should live | [references/backgrounds.md](references/backgrounds.md), `scripts/scene.py` |
+| A finished rig that must go to Unity or another program | [references/other_tools.md](references/other_tools.md) |
 | Only the question "what do I separate?" | [references/parts.md](references/parts.md), answer with a filled part list; standing characters: the outfit table in [standing_idle.md](references/standing_idle.md) |
 
 A GIF is worth making when the move is new, complex or turns in depth (walk, big swing). For idle, blink, small reactions the recipes are enough. A generated GIF is a guide for **motion**, never for drawing: it is small, drifts off-model and often pauses or jumps at its loop.
@@ -53,6 +56,8 @@ Look at every frame of the sheet, then at the zooms. Say what you see region by 
 
 **Anatomy pass, every clip with moving arms:** [references/anatomy.md](references/anatomy.md). **Range of motion:** `scripts/rom.py RIG CLIP` gives pass or fail per joint and must say PASS; `--sweep` on every new rig shows where the art breaks before you animate. Hands at 2x at the wind-up, the fastest frame, the hit and the follow-through. A weapon turns the hand, the elbow turns the forearm, and nothing but you keeps the wrist between them whole.
 
+**Hands, every clip that raises or folds an arm:** [references/hands.md](references/hands.md). A forearm that rolls shows another side of the hand, so the hand is a set of drawings that swap, never one picture turned upside down. `scripts/hand_check.py RIG CLIP` must say PASS, then look at the thumb side at 2x.
+
 **6. Refine.** One round = fault list, cause (look it up in [references/faults.md](references/faults.md)), fix, same pictures again. Show the person the moving clip beside the last version, and say honestly what is still off. Stop when a round finds nothing at 2x zoom, or when what is left needs new art, and say which.
 
 ## What the person's words usually mean
@@ -62,11 +67,13 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | They say | Look at first |
 |---|---|
 | stiff, robotic | one piece that should be several; joints that never straighten; everything turning on the same frame |
+| "can hands rotate like that?", hand back to front | the hanging hand turned with the arm: needs another drawing ([hands.md](references/hands.md)) |
 | broken wrist, twisted arm | bend between forearm and hand on the fast frames ([anatomy.md](references/anatomy.md)) |
 | floaty | no weight: hip too smooth, feet slide, no settle after a stop |
 | the shoulder is broken, something shows under it | sleeve sliding out of its socket; body painted with an armhole; two layers drawing the same outline |
 | the loop is not seamless | speed at the seam, not only equal first and last pose |
 | hair is a mess | one lock painted in two layers; swing too big |
+| "I don't want her rotated, I want her to move while she turns", missing arm or face from behind | whole pictures swapped on stiff bones, pieces never painted for the back views: [turn_360.md](references/turn_360.md) |
 | too much | halve it. Calm clips need 1 to 2 degrees on hair |
 
 ## Ground rules
@@ -86,7 +93,10 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | `stand.py` | standing rig with idle, from picture to Spine file, in eight checked steps (`stand_build.py`, `stand_lib.py` belong to it) |
 | `clip_frames.py` | GIF, WebP or MP4 to measuring frames; finds repeated frames, loop jumps and pauses, and the true cycle inside the clip |
 | `compare_clip.py` | same camera, same step of the move; outline score, travel per body band, zoomed pairs, rhythm round the loop |
+| `turn.py` | 360 turn from eight painted views: loop, one turn each way, an idle per view; `look` and `check` belong to it |
+| `scene.py` | animated background from painted layers, one loop without a seam; `film` makes a GIF or WebP, also with a character standing in it |
 | `rig_check.py` | faults that need no reference |
+| `hand_check.py` | raised arms that still show the hanging hand, swaps that skip a view |
 | `to_unity.py` | the finished rig for Unity's own 2D bones, without Spine; also a plain numbers file for any other tool ([other_tools.md](references/other_tools.md)) |
 | `ground_feet.py` | puts the soles flat on the floor line, on the frame where each foot carries the weight; `--check` only measures. `stand.py build` runs it by itself, for walks and attacks run it once on the finished clip |
 | `motion.py` | clips from a recipe: waves for loops, poses for actions, and loose parts that swing by themselves from the body's real movement |

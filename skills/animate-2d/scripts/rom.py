@@ -6,6 +6,7 @@ python rom.py RIG.json --all                      every clip in the rig
 python rom.py RIG.json --sweep --out sheet.png    bends each joint through its range on the still pose and draws it: shows where the ART breaks
 Options: --faces left|right (default left), --skins a,b, --bones shoulder:arm_L:chest,elbow:lower_L:arm_L (for rigs with other names), --json out.json
 
+--side near: this arm goes out to the side (wave, arms spread), not behind the back; then the forearm may fold up as well. Say it only after looking; an arm that swings back stays without it.
 Checks per joint: end of range (both ways), wrong-way bend, jump from one frame to the next (30 a second), joint slipping out of its place.
 In the sweep, hands on a weapon and planted feet stay behind when their own bone is not a child of the limb: ignore the torn end there.
 Exit 0 = every joint passes, 1 = a joint fails, 2 = nothing could be judged (that is NOT a pass). Limits: assets/rom_limits.json.
@@ -46,20 +47,20 @@ def measure(R, J, W, W0, faces):      # degrees, + = forward (bend: + = the way 
         else: v = wrap(now - rest) * (-f if k in ('neck', 'torso') else f)
         o[c if c not in o else f'{c}@{p}'] = (k, p, np.asarray(v, float))
     return o
-def judge(R, clip, J, faces):
+def judge(R, clip, J, faces, side=()):
     t, W = frames(R, clip); W0 = np.array(R.pose('', 0)); M = measure(R, J, W, W0, faces); P = W[..., :2, 2]; H = max(np.ptp(W0[:, 1, 2]), 1); rows = []
     for c, (k, p, v) in M.items():
         key, c = c, c.split('@')[0]; on = S.seen(R, clip, t, c, p)      # an arm that is swapped out is not judged
         if not on.any(): continue
-        full, v = v, np.where(on, v, np.median(v[on])); hi, lo = LIM[k]['forward'], LIM[k]['backward']; a, b = float(v.max()), float(v.min()); note, bad = [], 0
+        full, v = v, np.where(on, v, np.median(v[on])); hi, lo = LIM[k]['forward'], LIM[k]['backward']; out = k in ('shoulder', 'elbow') and c.rsplit('_', 1)[-1] in side; lo = LIM['sideways'][k] if out else lo; a, b = float(v.max()), float(v.min()); note, bad = [], 0
         for val, (l, f), word, i in ((a, hi, 'forward', int(v.argmax())), (-b, lo, 'backward', int(v.argmin()))):
-            if val > l: lv = 2 if val > f else 1; bad = max(bad, lv); note.append(f'{"bends the WRONG WAY" if LIM[k]["measured"] == "bend" and word == "backward" else "too far " + word} at {t[i]:.2f} s ({val:.0f}, normal {l}, stop {f})')
+            if val > l: lv = 2 if val > f else 1; bad = max(bad, lv); note.append(f'{"bends the WRONG WAY" if LIM[k]["measured"] == "bend" and word == "backward" and not out else "too far " + ("sideways" if out and word == "backward" else word)} at {t[i]:.2f} s ({val:.0f}, normal {l}, stop {f})')
         d = np.abs(wrap(np.diff(full))) * (on[1:] & on[:-1]); j = float(d.max()); l, f = LIM['jump_per_frame']
         if j > l: bad = max(bad, 2 if j > f else 1); note.append(f'jumps {j:.0f} in one frame at {t[int(d.argmax())]:.2f} s')
         if k in ('shoulder', 'elbow', 'hip', 'knee', 'neck'):      # joint stays where the drawing has it on its parent
             loc = lambda X: np.einsum('...ji,...j->...i', X[..., R.ix[p], :2, :2] / np.linalg.norm(X[..., R.ix[p], :2, 0], axis=-1)[..., None, None], X[..., R.ix[c], :2, 2] - X[..., R.ix[p], :2, 2]); s = np.linalg.norm(loc(W) - loc(W0), axis=-1) * on; g = 100 * float(s.max()) / H; l, f = LIM['slip_percent_of_height']
             if g > l: bad = max(bad, 2 if g > f else 1); note.append(f'joint slips {g:.1f}% of her height out of its place at {t[int(s.argmax())]:.2f} s')
-        rows.append(dict(joint=k, bone=key, lowest=round(b), highest=round(a), fastest=round(j), result=('PASS', 'LOOK', 'FAIL')[bad], note='; '.join(note)))
+        rows.append(dict(joint=k, bone=key, lowest=round(b), highest=round(a), fastest=round(j), result=('PASS', 'LOOK', 'FAIL')[bad], note='; '.join(note + ['judged as lifted out sideways'] * out)))
     return rows
 def show(clip, rows):
     n = [sum(r['result'] == x for r in rows) for x in ('PASS', 'LOOK', 'FAIL')]; print(f'\n{clip}: {len(rows)} joints, {n[0]} pass, {n[1]} look, {n[2]} fail'); print(f'{"":5}{"joint":9} {"bone":14} {"range used":>13}  {"per frame":>9}')
@@ -81,7 +82,7 @@ def sweep(R, J, skins, out, faces):      # each joint at both ends of what this 
     for i, r in enumerate(rows): [s.paste(m, (i // n * 920 + j * 300, i % n * 300)) for j, m in enumerate(r)]
     s.save(out); print(f'wrote {out}: middle = as painted. Look for creases, corners, gaps, a sleeve leaving the jacket')
 def main():
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('rig'); p.add_argument('clips', nargs='*'); p.add_argument('--all', action='store_true'); p.add_argument('--sweep', action='store_true'); p.add_argument('--out', default='rom_sweep.png'); p.add_argument('--faces', choices=('left', 'right'), default='left'); p.add_argument('--skins', default=''); p.add_argument('--bones', default=''); p.add_argument('--json', default=''); a = p.parse_args()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); p.add_argument('rig'); p.add_argument('clips', nargs='*'); p.add_argument('--all', action='store_true'); p.add_argument('--sweep', action='store_true'); p.add_argument('--out', default='rom_sweep.png'); p.add_argument('--faces', choices=('left', 'right'), default='left'); p.add_argument('--skins', default=''); p.add_argument('--bones', default=''); p.add_argument('--json', default=''); p.add_argument('--side', default='', help='arms this clip lifts out to the SIDE, by the end of their bone name (near,far or l,r)'); a = p.parse_args()
     R = S.Rig(a.rig); S.complain(R); J = find(R, a.bones); C = list(R.d['animations']) if a.all else a.clips
     if not J: print('NOT JUDGED: no joint found by name, use --bones joint:bone:parent'); sys.exit(2)
     miss = {'shoulder', 'elbow', 'wrist', 'neck', 'torso', 'hip', 'knee', 'ankle'} - {j[0] for j in J}
@@ -91,7 +92,7 @@ def main():
     fails, rep = 0, {}
     for c in C:
         if c not in R.d['animations']: raise SystemExit(f'ERROR: no clip {c}; this rig has {list(R.d["animations"])}')
-        rep[c] = judge(R, c, J, a.faces); fails += show(c, rep[c])
+        rep[c] = judge(R, c, J, a.faces, a.side.split(',') if a.side else ()); fails += show(c, rep[c])
     if a.json: json.dump(rep, open(a.json, 'w'), indent=1)
     if C: print('\nRANGE OF MOTION:', f'FAIL, {fails} joint(s)' if fails else 'PASS' + (', but judge the joints named above by eye' if miss else ''))
     sys.exit(1 if fails else 0)

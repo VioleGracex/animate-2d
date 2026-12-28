@@ -27,7 +27,7 @@ Find the row, but confirm the cause (part alone, tinted layers) before changing 
 | See | Cause | Fix |
 |---|---|---|
 | Wrist folded, dark crease, skin corner | weapon turned, forearm did not | move the hands so the forearm turns with it (down to the belly in a swing); under 28 degrees from the drawing |
-| Hand looks back to front | palm side should show by now | second hand painting, swapped on the fastest frame |
+| Hand looks back to front | palm side should show by now | another hand drawing, rolled through side and half views on the fast part of the move; [hands.md](hands.md), `hand_check.py` |
 | Forearm folded into the sleeve | hands pulled to the shoulder | hands further out, elbow under 155 |
 
 ## Legs, feet
@@ -93,3 +93,14 @@ A person saw it at once; no check did. The torso had been painted "without arms"
 2. Sew the sleeve's top to the torso bone (full at the joint, fading out over about half of the upper arm). Only the arm below it swings.
 3. No shoulder shift upward in a recoil; a small push backward is enough.
 4. Zoom on **both** shoulders at 3x at rest, at the highest arm and at the hit, before showing a clip. A faint doubled line at rest becomes a dislocated shoulder in the first big move.
+
+## Arms look like stubs, wings or broken off
+People called these clips "broken, squished". Nothing was squashed: no scale key, mesh numbers fine, joint check passed. The poses were wrong. A chibi arm is short, so a hand close to its shoulder folds the elbow up and out, and the arm reads as a stump.
+1. **Keep a free arm long.** The hand sits at 84 % or more of the arm's length from the shoulder. If the pose wants it closer, move the hand outward, not the elbow.
+2. **Elbow below the line from shoulder to hand** once the hand is raised or held out; outward only while the arm hangs. In between (hand about 50 degrees from hanging) the arm is straight, so the elbow can change side unseen.
+3. **Hand on the chest:** upper arm only 7 to 14 degrees out, elbow bent 110 to 135. An upper arm at 30 or more sticks out like a wing.
+4. **The far arm must be visible.** With a box or a big weapon the far elbow goes outward, away from the body, and the grip is on the far side of the thing. A glove on a box with no arm behind it looks cut off.
+5. **Weapons stay above the floor** in kneeling and give poses, and never cross the face. Write weapon angles in world degrees and do not wrap them, or the weapon takes the long way round.
+6. A hand behind an open jacket shows through the opening in shreds: move it out to the hip.
+7. Two rigs of one character: compare the head width, scale one to the other, or the character changes size between clips.
+Look at a sheet of six moments per clip of EVERY clip before sending anything; the numbers did not find one of these.
