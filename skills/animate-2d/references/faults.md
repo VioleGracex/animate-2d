@@ -5,6 +5,7 @@ Find the row, but confirm the cause (part alone, tinted layers) before changing 
 ## Shoulder, sleeve, collar
 | See | Cause | Fix |
 |---|---|---|
+| Legs bulge or bend like rubber, shoes point at the viewer, a standing figure slides | the clip borrows the idle's body and legs | paint a set for this move ([parts.md](parts.md)); `parts_check.py` finds it |
 | Hole or second shoulder under the arm | pivot slides, body has an armhole | sew the sleeve top to the torso; closed body side |
 | Far shoulder pokes out in front | far arm turns on a fixed point | slide its pivot behind the chest as it swings back |
 | Sharp corner at the shoulder | body's own corner shows beside the sleeve | pull it in 1%; only the round cap draws the outline |

@@ -32,6 +32,7 @@ Feet do not move at all. Add one small event every second or third loop as its o
 Knees bent, chest towards the enemy, weapon alive. Hip 8 each way up and down and 6 sideways (m), shins about 15 degrees each way (m), weapon tip 2 to 4 degrees late by .1, hair about 7 each way (m). Weight on the balls of the feet: bounce from the knees, soles flat.
 
 ## Walk (1.0 to 1.15 s for two steps)
+On its own painted set, never on the standing one ([parts.md](parts.md), "A part set for every move"). The same goes for run, battle idle and actions.
 Phase 0 = this foot's heel touches. The other foot is half a cycle later. Knee and sole (m).
 
 | Phase | 0 | .09 | .2 | .34 | .45 | .56 | .75 | .95 |

@@ -99,6 +99,7 @@ def joints(v, H):
     up = L.get('jacket', L['body']); l, r = rows(v, up, g(.22), g(.30)); J['neck'] = np.array([sum(rows(v, up, g(.05), g(.09)) or (l, r)) / 2, g(.03)]); J['chest'] = np.array([(l + r) / 2, g(.24)]); J['chest_e'] = (l, r)
     y = max(v.oy - box(up[..., 3] > 90)[3], g(.44)) if 'jacket' in L else g(.38); l, r = rows(v, up, y + 8, y + 30); J['hem_e'] = (l, r); J['hem'] = np.array([(l + r) / 2, y + 20])
     l, r = rows(v, L['body'], g(.42), g(.46)); J['waist_e'] = (l, r); J['waist'] = np.array([(l + r) / 2, g(.42)]); sk = box(L['body'][..., 3] > 90); y = v.oy - sk[3]; l, r = rows(v, L['body'], y + 10, y + 30); J['skirt_e'] = (l, r); J['skirt'] = np.array([(l + r) / 2, y + 45]); J['skirt_y'] = y
+    cl = np.maximum(up[..., 3], L['body'][..., 3]); rim = v.oy - box(cl > 90)[1]; l, r = rows(v, np.dstack([cl] * 4), rim - 26, rim - 4); J['collar'] = np.array([(l + r) / 2, g(.03)])
     ym = J['chin'] + .45 * (top - J['chin']); hm = np.maximum(L['hair'][..., 3], L['face'][..., 3] if 'face' in L else 0); hm = np.dstack([hm] * 4); l, r = rows(v, hm, ym - 20, ym + 60); J['head_e'] = (l, r); J['head'] = np.array([(l + r) / 2, ym]); J['tip'] = np.array([(l + r) / 2, J['chin'] + .10 * (top - J['chin'])])
     for s in SIDES:
         if 'arm_' + s in L:
@@ -133,7 +134,7 @@ IX = {n: i for i, (n, _) in enumerate(TREE)}; LOW = dict(chest='hem', skirt='ski
 ang = lambda d: math.degrees(math.atan2(d[1], d[0]))
 def M(x, y, r=0.): c, s = math.cos(math.radians(r)), math.sin(math.radians(r)); return np.array([[c, -s, x], [s, c, y], [0, 0, 1.]])
 def still(f, a, near_a=None):      # world place of every bone for a body that stands at angle a, no motion. f = joint function
-    W = {'root': M(0, 0)}; j = lambda k: f(k, a); hp = j('waist'); W['hip'] = M(*hp); W['torso'] = M(hp[0], hp[1] + 12); W['head'] = M(*j('neck'))
+    W = {'root': M(0, 0)}; j = lambda k: f(k, a); hp = j('waist'); W['hip'] = M(*hp); W['torso'] = M(hp[0], hp[1] + 12); W['head'] = M(*(j('collar') if HD else j('neck')))
     for g, edge, mid, low in (('chest', 'chest_e', 'chest', 'hem'), ('skirt', 'waist_e', 'waist', 'skirt'), ('head', 'head_e', 'head', 'tip')):
         e, m, w = j(edge), j(mid), j(low); le = e if g == 'head' else j('hem_e' if g == 'chest' else 'skirt_e')
         for k, x, xl in (('l', e[0], le[0]), ('r', e[1], le[1]), ('a', m[0], w[0]), ('b', m[0], w[0])): W[f'{g}_{k}'] = M(x, m[1]); W[f'{LOW[g]}_{k}'] = M(xl, w[1])
@@ -151,7 +152,7 @@ HD = None      # the round head (turn_head.py), when the settings have "heads"
 def use_heads(cfg, V, base):
     global HD, TREE, IX
     if 'heads' not in cfg: return
-    v = V[0]; HD = turn_head.Heads(cfg['heads'], base, v.oy - box(v.L['hair'][..., 3] > 90)[1], v.J['chin'], resized); HD.y0 = float(v.J['neck'][1])
+    v = V[0]; HD = turn_head.Heads(cfg['heads'], base, v.oy - box(v.L['hair'][..., 3] > 90)[1], v.J['chin'], resized); HD.y0 = float(np.mean([q.J['collar'][1] for q in V]))
     TREE = [q for q in TREE if q[0][:5] not in ('head_', 'hair_')] + HD.tree(); IX = {n: i for i, (n, _) in enumerate(TREE)}
 def round_head(w, a, tip=None):      # puts the lattice of the head on the head bone
     for n, (x, y) in HD.pose(a).items():
@@ -246,16 +247,17 @@ class Motion:      # everything as arrays over time; angle in degrees, grows whe
     def __init__(s, T, n): s.t = np.linspace(0, T, n); s.n = n; s.T = T
 def turn_loop(cfg):
     m = Motion(cfg.get('loop_seconds', 4.), int(cfg.get('loop_seconds', 4.) * 30) + 1); u = m.t / m.T; a = 360 * u; beat = 2 * np.pi * a / 45
-    m.body = a - 3.2 * np.sin(beat); m.head = m.body + 13 + 6 * np.sin(beat + 1.2) + 4 * np.sin(2 * np.pi * u); m.hip = m.body - 5 + 2.5 * np.sin(beat - .8); m.head = a + 9 if HD else m.head; m.loop = True; m.plan = LOOP; m.level = 1.; return m      # a round head turns at one even speed, a little ahead
+    m.body = a - 3.2 * np.sin(beat); m.head = m.body + 13 + 6 * np.sin(beat + 1.2) + 4 * np.sin(2 * np.pi * u); m.hip = m.body - 5 + 2.5 * np.sin(beat - .8); m.head = m.body.copy() if HD else m.head; m.hip = m.body - 2 + 1.5 * np.sin(beat - .8) if HD else m.hip; m.loop = True; m.plan = LOOP; m.level = 1.; return m      # a round head turns at one even speed, a little ahead
 def turn_once(cfg, back=False):
     T = cfg.get('once_seconds', 2.6); m = Motion(T, int(T * 30) + 1); k = np.array([0, .10, .17, .5, .80, .87, .94, 1]) * T; from_ = CubicSpline
     a = np.interp(m.t, k, [0, -5, 0, 185, 352, 363, 361, 360]); a = nd.gaussian_filter1d(a, 2.2, mode='nearest'); h = np.interp(m.t, np.array([0, .05, .12, .5, .74, .82, .9, 1]) * T, [0, -3, 24, 210, 358, 366, 361, 360]); m.body, m.head, m.hip = a, nd.gaussian_filter1d(h, 2.2, mode='nearest'), nd.gaussian_filter1d(np.interp(m.t - .05, m.t, a), 1.5, mode='nearest'); m.loop = False; m.plan = ONCE; m.level = 1.
     for k_ in ('body', 'head', 'hip'): x = getattr(m, k_); setattr(m, k_, x - x[0] * (1 - smooth(m.t / .2)) - (x[-1] - 360) * smooth((m.t - T + .3) / .3))      # starts and ends exactly in front
+    if HD: m.head = m.body.copy()      # head and chest look the same way, always: they are one body
     if back:      # the other way round is not the film played backwards: mirror the angles, keep the timing
         m.body, m.head, m.hip = 360 - m.body, 360 - m.head, 360 - m.hip; m.plan = {q: [(360 - hi, 360 - lo, 360 - t, 360 - f) for lo, hi, f, t in ONCE['r' if q == 'l' else 'l']][::-1] for q in SIDES}
     return m
 def idle(cfg, angle):
-    m = Motion(3., 91); m.body = np.full(m.n, float(angle)); p = 2 * np.pi * m.t / m.T; m.head = m.body + 5 * np.sin(p - .9); m.hip = m.body.copy(); m.body = m.body + 2.2 * np.sin(p - .4); m.loop = True; m.plan = None; m.angle = angle; m.level = 0.; return m
+    m = Motion(3., 91); m.body = np.full(m.n, float(angle)); p = 2 * np.pi * m.t / m.T; m.head = m.body + (3 if HD else 5) * np.sin(p - .9); m.hip = m.body.copy(); m.body = m.body + 2.2 * np.sin(p - .4); m.loop = True; m.plan = None; m.angle = angle; m.level = 0.; return m
 def bones_of(m, f, V, cfg):      # list of {bone: world matrix} over time
     n, dt, step = m.n, m.T / (m.n - 1), 360 / len(V); br = np.sin(2 * np.pi * m.t / (3. if m.level == 0 else m.T / max(1, round(m.T / 2.)))); speed = np.gradient(np.unwrap(np.radians(m.body)), dt) if not m.loop else (np.roll(np.append(m.body[:-1], 0), -1)[:-1] - np.append(m.body[-2] - 360 * (m.level > 0), m.body[:-2])) / 2 / dt * np.pi / 180
     if m.loop: speed = np.append(speed, speed[0])
@@ -394,8 +396,17 @@ def build(path, out):
     clips = {'Turn360': (turn_loop(cfg), (.28, 3.40)), 'TurnLeft': (turn_once(cfg), (.12, 2.12)), 'TurnRight': (turn_once(cfg, True), (.12, 2.12))}; clips.update({f'Idle_{v.name}': (idle(cfg, v.angle), (1.9,)) for v in V}); an = {}
     for c, (m, bl) in clips.items(): Ws, F = bones_of(m, f, V, cfg); an[c] = dict(slots=switches(m, F, V, have, bl), bones=keyed(m, Ws, setup))
     first = an['Idle_' + V[0].name]['slots']; slots = [dict(name=s, bone='head' if s in ('face', 'hair', 'back') else 'hip' if s.startswith('leg') else 'torso', **({'attachment': first[s]['attachment'][0]['name']} if first[s]['attachment'][0]['name'] else {})) for s in SLOTS if s in first]
+    if HD: pinned(cfg, V, out)
     rig = dict(skeleton=dict(spine='3.8.75', images='./images/'), bones=bones, slots=slots, skins=[dict(name='default', attachments={s: a for s, a in have.items() if a})], animations=an); p = os.path.join(out, cfg['name'] + '.json'); json.dump(rig, open(p, 'w', encoding='utf-8'), separators=(',', ':'))
     print(f'wrote {p}: {len(V)} views, {len(bones)} bones, {sum(len(a) for a in have.values())} meshes, clips {", ".join(an)}')
+def pinned(cfg, V, out):      # for verify-turn-360: which way each drawing looks and where its neck or collar is painted (picture pixels)
+    I = dict(heads={}, chests={}); q = cfg.get('heads', {}).get('neck')
+    for i, a in enumerate(HD.im):
+        for n, a in ((f'head_{i:02d}', a), (f'head_{i:02d}_blink', HD.blink.get(i))):
+            if a is not None: x0, y0 = grid(a, 22)[2][:2]; I['heads'][n] = dict(angle=i * HD.step, at=[float(HD.axis + (q[i] * HD.k if q else 0) - x0), float(HD.top + HD.crown - HD.y0 - 12 - y0)])
+    for v in V:
+        n = 'body'; x0, y0 = grid(v.L[n], CELL.get(n, 16))[2][:2]; I['chests'][f'{v.name}_{n}'] = dict(angle=float(v.angle), at=[float(v.ox + v.J['collar'][0] - x0), float(v.oy - v.J['collar'][1] - y0)])
+    json.dump(I, open(os.path.join(out, 'turn_info.json'), 'w'), indent=1)
 def look(path, out):
     cfg, V, f = prepare(path); H = cfg.get('height', 1035); W, h = 560, H + 60; o = Image.new('RGB', (W * len(V), h), (110, 122, 138)); d = ImageDraw.Draw(o)
     for i, v in enumerate(V):
@@ -407,7 +418,7 @@ def look(path, out):
         for s, c in (('l', (255, 70, 70)), ('r', (60, 220, 255))):
             for L in (('shoulder', 'elbow', 'wrist', 'finger'), ('thigh', 'knee', 'ankle')): P = [q(v.J[f'{k}_{s}']) for k in L]; d.line(P, fill=c, width=3); [d.ellipse((x - 5, y - 5, x + 5, y + 5), fill=c) for x, y in P]
         for k, e in (('head', 'head_e'), ('chest', 'chest_e'), ('hem', 'hem_e'), ('waist', 'waist_e'), ('skirt', 'skirt_e')): d.line([q((x, v.J[k][1])) for x in v.J[e]], fill=(255, 240, 60), width=2)
-        x, y = q(v.J['neck']); d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(255, 0, 255)); d.text((i * W + 8, 6), f'{v.name} {v.angle:.0f}', fill='white')
+        x, y = q(v.J['neck']); d.ellipse((x - 6, y - 6, x + 6, y + 6), fill=(255, 0, 255)); x, y = q(v.J['collar']); d.line((x, y - 14, x, y + 14), fill=(40, 90, 255), width=4); d.text((i * W + 8, 6), f'{v.name} {v.angle:.0f}', fill='white')
     o.save(out); print('wrote', out)
 _rig = {}
 def shape(job):

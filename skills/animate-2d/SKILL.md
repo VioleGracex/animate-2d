@@ -7,19 +7,20 @@ description: Plan, rig, animate and refine 2D characters and backgrounds with bo
 
 Goal: a character that looks like the approved drawing in every frame and feels alive. Three things decide it, in this order:
 
-1. **Parts.** What is one painting cannot move apart. Most "bad animation" is a missing piece or a cut one.
+1. **Parts.** What is one painting cannot move apart. Most "bad animation" is a missing piece, a cut one, or **a piece painted for another pose**.
 2. **Motion.** Weight, overlap and timing, read from a clip or built from rules.
 3. **The refining loop.** Compare, name the fault, fix its cause, compare again.
 
 ## Start here
 
-**A standing character that breathes and blinks** (the base of every other clip): follow [references/standing_idle.md](references/standing_idle.md) line by line. One command, `scripts/stand.py`, writes the painter prompts, cuts, places joints, rigs, animates and checks; it says after each step what is next and stops when something is wrong. Do not write your own builder for it: every rule in there was paid for with a rejected version.
+**A standing character that breathes and blinks** (the base for design, size and face, **not** a box of parts for the other moves): follow [references/standing_idle.md](references/standing_idle.md) line by line. One command, `scripts/stand.py`, writes the painter prompts, cuts, places joints, rigs, animates and checks; it says after each step what is next and stops when something is wrong. Do not write your own builder for it: every rule in there was paid for with a rejected version.
 
-**Anything else:** the routes below. Four habits decide the quality, whoever does the work:
+**Anything else:** the routes below. Five habits decide the quality, whoever does the work:
 1. **The approved picture is the judge.** Put the same crop of picture and rig side by side at 3x. If they differ, the rig is wrong.
 2. **Write down what you see before you decide.** "Left shoulder: two lines, 6 px apart" is a finding. "Looks good" is not.
 3. **Passing numbers prove nothing about beauty.** In the last test four of four rigs passed and three had a fault anyone would see.
 4. **Fix the cause, one thing at a time.** Wrong painting: paint again. Wrong place: move the number. Never hide it with layer order, blur or less movement.
+5. **Every kind of move gets its own painted parts.** Walk, run, battle stance, attack, crouch, jump, sit: each is painted for its own pose. Idle legs bent into a walk do not fit, and everyone sees it. Do not save pictures here: quality comes before cost. Table and prompts: "A part set for every move" in [references/parts.md](references/parts.md).
 
 ## Pick the route
 
@@ -39,14 +40,15 @@ A GIF is worth making when the move is new, complex or turns in depth (walk, big
 
 **1. Look before planning.** Open the picture large and write down: view (front, three-quarter, side), what is loose (hair ends, ribbon, open jacket, skirt, straps, tail, weapon), what is hidden and must be painted, near and far side. Then ask what the move will do to each: does it bend, slide over something, swing, or only ride along?
 
-**2. Part list.** Use the test in [references/parts.md](references/parts.md). Show the person the list with one reason per piece before painting anything.
+**2. Part list, per move.** First name the move's pose family and paint **its own key frame** of the whole character (a walk: the contact frame), approved picture beside it. Only then list the pieces of *that* frame; body, arms, legs and clothes are new, only head and hair may be shared, and only if the view is the same. Use the test in [references/parts.md](references/parts.md). Show the person the list with one reason per piece before painting anything.
 
-**3. Paint whole pieces, in place.** Every piece is its own full painting on the same canvas and scale as the approved picture, hidden areas completed, on a flat key colour that is not in it. Do not slice the finished picture and patch the holes: specks, streaks and doubled outlines appear the moment the piece moves. Cut out with the `perfect-cutout` skill.
+**3. Paint whole pieces, in place.** Every piece is its own full painting on the same canvas and scale as the move's key frame, hidden areas completed, on a flat key colour that is not in it. Do not slice the finished picture and patch the holes: specks, streaks and doubled outlines appear the moment the piece moves. Cut out with the `perfect-cutout` skill.
 
-**4. Rig.** [references/rigging.md](references/rigging.md). Gate: the rest pose must match the approved picture (outline match 0.95 or more) before any animation. Below that, fix pieces and joints; motion only hides it for a moment.
+**4. Rig.** [references/rigging.md](references/rigging.md). Gate: the rest pose must match the move's key frame, and for a standing rig the approved picture (outline match 0.95 or more), before any animation. Below that, fix pieces and joints; motion only hides it for a moment.
 
 **5. Animate and check.** Make the clip, then run the checks, in this order, cheap ones first:
 ```
+python scripts/parts_check.py RIG.json --base STANDING_RIG.json          FAILS when body, arms, legs or clothes are the standing pictures again
 python scripts/rig_check.py RIG.json Clip [--walk | --oneshot]          joints, loop, reach, feet, stretch, stiffness: 2 seconds
 python scripts/spine_play.py RIG.json Clip --out frames --gif a.gif --sheet all.png
 python scripts/compare_clip.py --ref gif_frames --rig frames --output out/walk --zoom face,shoulders,arms,legs
@@ -66,6 +68,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 
 | They say | Look at first |
 |---|---|
+| "the legs do not fit", bent like rubber, trousers bulge, a standing man who slides | parts painted for another pose. Do not tune the bones: paint a set for this move ([parts.md](references/parts.md)) |
 | stiff, robotic | one piece that should be several; joints that never straighten; everything turning on the same frame |
 | "can hands rotate like that?", hand back to front | the hanging hand turned with the arm: needs another drawing ([hands.md](references/hands.md)) |
 | broken wrist, twisted arm | bend between forearm and hand on the fast frames ([anatomy.md](references/anatomy.md)) |
@@ -80,6 +83,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 ## Ground rules
 
 - **The approved drawing wins** over the GIF, always. Change only the parts that were named.
+- **No borrowed bodies.** A clip of another pose family built from the idle's body, arms or legs is a test of timing, never a result. Say so, do not show it as finished, and paint the set.
 - **Physics before layer order.** Ask what would happen to real cloth or a real arm. Swapping which layer is on top usually moves the fault instead of removing it.
 - **A number never says "good".** Our first walk scored 0.91 with a broken shoulder; the approved one scores 0.876. Numbers find slips, loops and stretch; eyes at 2x zoom find the rest. Never report a score as "x% the same".
 - **Body only in the clip.** Slashes, sparks, shadows on the floor and shake are separate effects.
@@ -96,6 +100,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | `compare_clip.py` | same camera, same step of the move; outline score, travel per body band, zoomed pairs, rhythm round the loop |
 | `turn.py` | 360 turn from eight painted views of the body and 16 of the head (`turn_head.py`): loop, one turn each way, an idle per view; `look` and `check` belong to it |
 | `scene.py` | animated background from painted layers, one loop without a seam; `film` makes a GIF or WebP, also with a character standing in it |
+| `parts_check.py` | is the paint new? Finds pieces copied from the standing rig, also when sliced, moved or mirrored |
 | `rig_check.py` | faults that need no reference |
 | `hand_check.py` | raised arms that still show the hanging hand, swaps that skip a view |
 | `to_unity.py` | the finished rig for Unity's own 2D bones, without Spine; also a plain numbers file for any other tool ([other_tools.md](references/other_tools.md)) |
