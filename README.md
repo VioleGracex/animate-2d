@@ -4,7 +4,7 @@
 
 <p align="center"><img src="docs/demo.webp" width="720" alt="Pip: one drawing, twelve painted pieces, coloured bones and weights, and the finished animation"></p>
 
-<p align="center"><a href="https://violegracex.github.io/chibi-spine-animator/"><b>Play with Pip in your browser</b></a> · <a href="docs/demo.mp4">Watch the video</a> · <a href="example/pip">Download the example</a></p>
+<p align="center"><a href="https://violegracex.github.io/animate-2d/"><b>Play with Pip in your browser</b></a> · <a href="docs/demo.mp4">Watch the video</a> · <a href="example/pip">Download the example</a></p>
 
 ## Three things it makes
 
@@ -49,8 +49,8 @@ The paintings for Pip were made with [MythicFrame](https://github.com/VioleGrace
 You need Python 3.10 or newer.
 
 ```bash
-git clone https://github.com/VioleGracex/chibi-spine-animator.git
-cd chibi-spine-animator
+git clone https://github.com/VioleGracex/animate-2d.git
+cd animate-2d
 pip install -r requirements.txt
 ```
 
