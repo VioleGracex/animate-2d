@@ -1,0 +1,2 @@
+export function save(data: Blob | Uint8Array | string, name: string, type = 'application/octet-stream') { const b = data instanceof Blob ? data : new Blob([data as BlobPart], { type }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 20000) }
+export const safe = (s: string) => s.trim().replace(/[^\p{L}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '') || 'chibi'

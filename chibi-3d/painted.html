@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0;background:#6e7a8a"><script type="module">
+import * as T from 'three';import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setClearColor(0,0);const s=new T.Scene();const K=1552.5,W=990,H=1777,cam=new T.OrthographicCamera(-495/K,495/K,1710/K,-67/K,.01,10)
+window.load=async(u='/_t/p/celesia.glb')=>{s.clear();const g=await new GLTFLoader().loadAsync(u+'?'+Date.now());s.add(g.scene);window.model=g.scene;g.scene.traverse(o=>{const m=o.material?.map;if(m)m.anisotropy=8})}
+window.shot=(a,w=W,h=H)=>{r.setSize(w,h,false);const q=a*Math.PI/180;cam.position.set(Math.sin(q)*4,0,Math.cos(q)*4);cam.up.set(0,1,0);cam.lookAt(0,0,0);r.render(s,cam);return r.domElement}
+window.sheet=async(angles,w=300,crop=[0,130,990,1600],target=true)=>{document.querySelector('canvas')?.remove();const h=Math.round(w*crop[3]/crop[2]),c=document.createElement('canvas');c.width=w*angles.length;c.height=h*(target?2:1);c.style='max-width:100vw;max-height:100vh';document.body.append(c);const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#6e7a8a';g.fillRect(0,0,c.width,c.height);for(let i=0;i<angles.length;i++){const a=angles[i];if(target&&a%22.5===0){const m=new Image();m.src='/_t/p/target_'+String(a/22.5).padStart(2,'0')+'.png';await m.decode();g.drawImage(m,...crop,i*w,0,w,h)}g.drawImage(shot(a),...crop,i*w,target?h:0,w,h)}}
+await load();window.up=1
+</script>
