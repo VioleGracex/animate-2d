@@ -44,11 +44,12 @@ Paintings on top, model below. The app itself is at http://localhost:5188/
 
 Clothes, arms and hands (`painted/wear.py`, paint in `painted/wearpaint.py`):
 - `jack`, `SLEEVE`, `OPEN` : jacket shape, sleeves, front opening. `collar()`, `cuff()`, `skirt()`, `PLEATS`, `hand_field()`
+- `weigh()` in `painted/rig.py` : which bones move each part. Celesia uses the bones and names of `base/chibi_female.glb`, with the joints moved to her own arms and legs
 - `KIND` in `painted/base.py` : proportions of each base body
 
 Judge the head as plain clay first, then with paint. A good outline alone can hide a caved-in face.
 
 ## Known gaps
-- Celesia has no skeleton yet. The base bodies do.
-- Legs and arms keep one pose; the paintings change theirs between views.
+- The skirt has no bones of its own: with a thigh raised high, the leg comes through its front.
+- The rest pose is one pose; the paintings change theirs between views.
 - Hair tips hang straight, without the small flicks.

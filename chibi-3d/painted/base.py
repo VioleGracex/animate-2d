@@ -42,7 +42,7 @@ class Body:
             for f,(p0,p1,p2) in zip(('Index','Middle','Ring','Little','Thumb'),s.fingers): c=len(J);J+=[(n+f+'Proximal',i+3,p0*k*m,p1*k*m),(n+f+'Distal',c,p1*k*m,p2*k*m)]
             i=len(J);J+=[(n+'UpperLeg',0,v(X-6,1170,-4)*m,L[3]*m),(n+'LowerLeg',i,L[3]*m,v(X,1640,-28)*m),(n+'Foot',i+1,v(X,1640,-28)*m,v(X+3,1690,22)*m),(n+'Toes',i+2,v(X+3,1690,22)*m,v(X+6,1690,66)*m)]
         return J
-def weights(p,t,J,B):
+def weights(p,t,J,B,arm=None):
     """nearest bones, softened along the skin; left and right never mix, the head is stiff"""
     D=[];w=[]
     for n,_,a,b in J:
@@ -51,7 +51,7 @@ def weights(p,t,J,B):
         if n.startswith('right'): e=e+np.where(p[:,0]>0,1e3,0)
         r={'hips':95,'spine':95,'chest':95,'head':190}.get(n,0);r=r or (45 if 'UpperLeg' in n else 38 if 'LowerLeg' in n else 26 if 'Foot' in n or 'Toes' in n else 32 if 'Arm' in n else 40 if 'Shoulder' in n else 24 if n.endswith('Hand') else 30 if n=='neck' else 8);D.append(e-r)
     D=np.stack(D,1);names=[j[0] for j in J];ix=names.index;chin=J[ix('head')][2][1]
-    m=np.stack([np.abs(p[:,0]),p[:,1],p[:,2]],-1)/B.k;fa=np.minimum(chain(m,smooth_line(B.arm,16),(1,1,1.06)),B.hand(m));ft=rings(m,*B.t,n=2.25);arm=(fa<ft)&(m[:,0]>B.arm[0,0]-14)
+    m=np.stack([np.abs(p[:,0]),p[:,1],p[:,2]],-1)/B.k;fa=np.minimum(chain(m,smooth_line(B.arm,16),(1,1,1.06)),B.hand(m));ft=rings(m,*B.t,n=2.25);arm=(fa<ft)&(m[:,0]>B.arm[0,0]-14) if arm is None else arm
     fing_=('Index','Middle','Ring','Little','Thumb');hip=J[ix('leftUpperLeg')][2][1]
     for i,n in enumerate(names):
         if 'Arm' in n or 'Hand' in n or any(f in n for f in fing_): D[:,i]+=np.where(arm,0,500)
@@ -59,10 +59,10 @@ def weights(p,t,J,B):
         else: D[:,i]+=np.where(arm,500,0)
         if 'Leg' in n: D[:,i]+=np.where(p[:,1]>hip+14,500,0)
     W=np.zeros_like(D);W[np.arange(len(p)),D.argmin(1)]=1;hd=p[:,1]>chin+26;W[hd]=0;W[hd,ix('head')]=1
-    u,_,_=edges_of(t);n=np.bincount(u.ravel(),minlength=len(p)).astype(float)
+    u,_,_=edges_of(t);n=np.maximum(np.bincount(u.ravel(),minlength=len(p)),1).astype(float);from scipy.sparse import coo_matrix;A=coo_matrix((np.ones(2*len(u)),(np.r_[u[:,0],u[:,1]],np.r_[u[:,1],u[:,0]])),(len(p),)*2).tocsr()
     fing=np.zeros(len(p),bool);fing=W[:,[i for i,q in enumerate(names) if any(f in q for f in('Index','Middle','Ring','Little','Thumb'))]].sum(1)>0
     for k in range(26):
-        S=np.zeros_like(W);np.add.at(S,u[:,0],W[u[:,1]]);np.add.at(S,u[:,1],W[u[:,0]]);q=.5*W+.5*S/n[:,None]
+        S=A@W;q=.5*W+.5*S/n[:,None]
         if k>5: q[fing]=W[fing]          # fingers are thin: a short blend is enough
         q[hd&(p[:,1]>chin+60)]=W[hd&(p[:,1]>chin+60)];W=q
     o=np.argsort(-W,1)[:,:4];v=np.take_along_axis(W,o,1);v/=v.sum(1,keepdims=True);return o,v

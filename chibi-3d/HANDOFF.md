@@ -3,23 +3,31 @@
 Read `README.md` for the set-up. Character art has its own terms: `LICENSE-CELESIA.md`.
 
 ## Where it stands (29 Dec 2026)
-- Celesia v3: `painted/celesia.glb`, turn next to her paintings: `review/celesia_3d_vs_paintings_v3.gif`. **Waiting for the owner's verdict.** v2 was rejected (clothes, dislocated shoulders).
+- Celesia v4: `painted/celesia.glb`, turn next to her paintings: `review/celesia_3d_vs_paintings_v4.gif`, posed: `review/pose_arms.png`, `review/pose_walk.png`. **Waiting for the owner's verdict.** v2 was rejected (clothes, dislocated shoulders).
 - Base bodies: `base/chibi_female.glb`, `chibi_male.glb`, `chibi_child.glb`, 41 bones each with humanoid names, fingers included. **Also waiting for a verdict.**
 - "Nedo" is NeDO, the cloth solver that came with Humanoit Studio. Only its core is used (`painted/drape.py`).
+
+## What changed in v4
+- Skeleton: the 41 bones of the female base, joints moved to her own arms and legs (`painted/rig.py`). Clothes, hair and shoes follow it.
+- Chin and jaw have their ink line all round, neck in shadow, no square patch under the ear.
+- Hair tips are cut cleanly with a drawn line, without black crumbs. Her right ear is hidden from the front, as painted.
 
 ## What changed in v3
 - Jacket is one surface: sleeves grow out of the shoulders, open front, real thickness. NeDO settles it on the body, then her layers are painted on.
 - Separate collar, turned-up cuffs, 20 real pleats, hands with a thumb and four fingers.
-- Head, hair, legs and shoes are unchanged from v2.
+- Legs and shoes are unchanged from v2.
 
 ## Next tasks
-1. Owner's verdict on v3 and the base bodies.
-2. Put Celesia on the female base skeleton and carry the weights over to her clothes. Her legs are still the painted tubes from v2.
-3. Head: hair tips are ragged, ears show too much from the front, the side locks hang straight.
-4. Lighter mesh for games: 507,000 triangles, 38 MB now.
+1. Owner's verdict on v4 and the base bodies.
+2. Lighter mesh for games: 507,000 triangles, 44 MB now.
+3. Skirt bones, so it swings and stays over a raised thigh.
+4. Head: hair ends at the far sides are thin streaks, the side locks hang straight, her left ear still shows more from the front than painted.
+5. Try it in Unity (only tested in three.js so far).
 
 ## Known faults
 - Base bodies: a small knob behind the shoulder when the arm reaches straight forward. Faint rings on the lower legs.
+- Celesia: with a thigh raised about 75 degrees the leg comes through the skirt front. Walking is fine.
+- Paint stretches at the back of the shoulder with the arm raised.
 - The sleeve's diamond fold shows twice from about 45 degrees.
 - The pockets, buttons and seams are paint, not shapes.
 - NeDO is only used to settle a still pose. Cloth does not move yet.

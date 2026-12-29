@@ -64,13 +64,19 @@ def bleed(t):
     m=t[...,3]>140;i=N.distance_transform_edt(~m,return_distances=False,return_indices=True);o=t.copy();o[...,:3]=t[i[0],i[1],:3];return o
     o=bleed(t);v=t[...,:3].max(-1);gap=t[...,3]<150;h=int(len(t)*.76);near=N.binary_dilation(gap,iterations=max(3,int(34*Q)));dark=N.binary_dilation((v<215)&near,iterations=2);dark[:h]=False;gap|=dark;src=(~gap)&(t[...,3]>200);i=N.distance_transform_edt(~src,return_distances=False,return_indices=True);o[gap,:3]=o[i[0][gap],i[1][gap],:3];o[...,3]=255;return o
 def solid(t): o=bleed(t);o[...,3]=255;return o
+def outline(t,X,line=2.6,where=1.):
+    """clean tips: a smooth cut edge with the ink drawn into the paint, so no ink shell is needed there"""
+    sx=t.shape[1]/np.linalg.norm(np.diff(X,axis=1),axis=-1).sum(1).max();sy=t.shape[0]/np.linalg.norm(np.diff(X,axis=0),axis=-1).sum(0).max();a=N.gaussian_filter(t[...,3],(1.3*sy,1.1*sx));lab,n=N.label(a>128);big=np.bincount(lab.ravel(),minlength=n+1)>400*sx*sy;big[0]=False;m=big[lab];lab,n=N.label(~m);small=np.bincount(lab.ravel(),minlength=n+1)<60*sx*sy;small[0]=False;m|=small[lab]
+    d=N.distance_transform_edt(np.pad(m,((0,0),(8,8)),mode='wrap'),sampling=(1/sy,1/sx))[:,8:-8];k=(np.clip((line-d)/1.2,0,1)*.9*where)[...,None];o=bleed(t);o[...,:3]=o[...,:3]*(1-k)+np.array([84,50,38.])*k;o[...,3]=np.where(m,np.maximum(a,129),np.minimum(a,127));return o
 def part(name,X,tex,mask=False,ink=1.,inner=None): return dict(name=name,X=X,tex=tex.clip(0,255).astype(np.uint8),mask=mask,ink=ink,inner=inner)
 
 # ------------------------------------------------------------------ head
 # side locks in her true profiles: back edge of the lock, as depth (her left = view 90, her right = view 270)
 LB={1:([200,230,300,470,580,650,700,740],[70,55,45,37,37,48,63,70]),-1:([200,228,283,360,437,525,602,668,723],[76,27,-4,-17,-17,3,16,32,60])}
-def skin_out(im,y0):       # neck and cheek belong to other parts
-    im=im.copy();v=im[...,:3].max(-1);sat=1-im[...,:3].min(-1)/np.maximum(v,1);m=(v>225)&(sat<.33);m[:y0]=False;m=N.binary_dilation(N.binary_opening(m,iterations=2),iterations=4);m[:y0]=False;im[m,3]=0;return im
+def skin_out(im,y0,ear=False):       # neck and cheek belong to other parts
+    im=im.copy();v=im[...,:3].max(-1);sat=1-im[...,:3].min(-1)/np.maximum(v,1);m=(v>225)&(sat<.33);m[:y0]=False;m=N.binary_dilation(N.binary_opening(m,iterations=2),iterations=4);m[:y0]=False
+    if ear: yy,xx=np.mgrid[:len(m),:m.shape[1]];m|=(yy>np.interp(xx,[440,458,487,488],[540,545,602,9999]))&(v>215)&(sat<.36)
+    im[m,3]=0;return im
 def pre(im): return np.dstack([im[...,:3]*(im[...,3:]/255),im[...,3]]).astype(np.float32)
 def take(im,x,y,ready=False): return cv2.remap(im if ready else pre(im),x.astype(np.float32),y.astype(np.float32),cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT).clip(0,255)
 def unpre(A): al=A[...,3:];return np.dstack([np.where(al>8,A[...,:3]/np.maximum(al/255,.03),0).clip(0,255),al[...,0]])
@@ -82,19 +88,19 @@ def head_hair():
         G2[a]=(y0,y1,O-hold(O-l),q) if a<180 else (y0,y1,l,O+hold(q-O))
     X=points(ring(G2,ys,4,.03),ys)
     # behind the side lock the hair tucks in, so the front view sees the real braid and strands, not a second copy
-    hf=np.abs(X[...,0]).max(1,keepdims=True);z1=np.where(X[...,0]>0,np.interp(X[...,1],*LB[1]),np.interp(X[...,1],*LB[-1]));t_=np.clip((X[...,2]+130)/(z1+130),0,1.5);lim=hf*(1-.19*t_**1.5)*(1-.14*np.clip((X[...,2]-z1+4)/14,0,1));am=np.interp(X[...,1],[235,400],[0,1]);x_=np.abs(X[...,0]);X[...,0]=np.sign(X[...,0])*(x_*(1-am)+np.minimum(x_,lim)*am)
-    B={a:(skin_out(v,604) if a in(90,270) else v) for a,v in V.items() if a in(90,135,180,270)}
+    hf=np.abs(X[...,0]).max(1,keepdims=True);z1=np.where(X[...,0]>0,np.interp(X[...,1],*LB[1]),np.interp(X[...,1],*LB[-1]));t_=np.clip((X[...,2]+130)/(z1+130),0,1.5);lim=hf*(1-.13*t_**1.5)*(1-.11*np.clip((X[...,2]-z1+4)/14,0,1));am=np.interp(X[...,1],[235,400],[0,1]);x_=np.abs(X[...,0]);X[...,0]=np.sign(X[...,0])*(x_*(1-am)+np.minimum(x_,lim)*am)
+    B={a:(skin_out(v,604,a==90) if a in(90,270) else v) for a,v in V.items() if a in(90,135,180,270)}
     k=int(np.argmin(np.abs(TH-112*D)));p=X[(X[:,0,1]>300)&(X[:,0,1]<620),k];yy=np.arange(320,600.);qx,qz=np.interp(yy,p[:,1],p[:,0]),np.interp(yy,p[:,1],p[:,2]);c=np.cos(135*D);n=np.sin(135*D)
     pm=pre(B[135]);ref=take(B[90],(O-qz)[:,None],yy[:,None])[:,0,:3];cost=[(np.abs(take(pm,(O+qx*c-qz*n+dx)[:,None],(yy+dy)[:,None],True)[:,0,:3]-ref).mean(),dx,dy) for dy in range(-26,27) for dx in range(-24,25,3)];_,dx,dy=min(cost);print('braid seam moved',dx,dy,'error',round(cost[len(cost)//2][0],1),'->',round(min(cost)[0],1));B[135]=cv2.warpAffine(B[135],np.float32([[1,0,-dx],[0,1,-dy]]),B[135].shape[1::-1])
     t=paint(X,ys,B,E,(4096,1536),span=2.5,direct=True,vweight=lambda a,y,na:np.where({90:(na>0)&(na<112),135:(na>=112)&(na<156),180:(na>=156)|(na<-143),270:(na<=0)&(na>=-143)}[a],1.,1e-9))
     hh,w=t.shape[:2];gx,gy=np.meshgrid(np.linspace(0,1,w)*(X.shape[1]-1),np.linspace(0,1,hh)*(len(ys)-1));px,py,pz=[N.map_coordinates(X[...,k],[gy,gx],order=1) for k in range(3)]
     zb=np.where(px>0,np.interp(py,*LB[1]),np.interp(py,*LB[-1]));front=pz>zb-3;t[front,3]=0;b=bleed(t);HAIR=np.array([222,176,122.]);soft=np.dstack([np.broadcast_to(HAIR+(np.array([190,138,96.])-HAIR)*np.interp(py,[300,460],[0,1])[...,None],(hh,w,3)),np.full((hh,w),255.)]);keep=front&((py<235)|((pz<zb+12+np.interp(py,[300,450],[60,0]))&(py<672)));t[keep]=soft[keep]
     crown=(py<ys[0]+85)&(t[...,3]<250);t[crown]=soft[crown];top=np.clip((ys[0]+30-py)/12,0,1)[...,None];t=t*(1-top)+soft*top
-    back=part('Hair back',X,bleed(t),True,1.,(.78,.67,.62))
+    back=part('Hair back',X,outline(t,X,where=np.clip((py-560)/40,0,1)),True,1.,(.78,.67,.62))
     # fringe and side locks: one piece just over the shell; the lock turns the corner from the front painting to the profile painting
     k=np.abs(TH)<=90.1*D;X2=X[:,k].copy();c=X2[...,[0,2]];X2[...,[0,2]]=c*(1+4.5/np.maximum(np.linalg.norm(c,axis=-1,keepdims=True),30));Y=X2[...,1];half=np.abs(X2[...,0]).max(1,keepdims=True);q=np.abs(X2[...,0])/half;mid=q.shape[1]//2;q[:,mid:]=np.maximum.accumulate(q[:,mid:],1);q[:,:mid+1]=np.maximum.accumulate(q[:,:mid+1][:,::-1],1)[:,::-1];zc=X2[...,2].max(1,keepdims=True);z1=np.where(X2[...,0]>0,np.interp(Y,*LB[1]),np.interp(Y,*LB[-1]))
     am=np.interp(Y,[235,430],[0,1]);p=np.repeat((np.abs(TH[k])/(np.pi/2))[None],len(ys),0);sg=np.sign(TH[k])[None];pk=[0,.2,.33,.45,.62,.74,.84,.91,1.]
-    pq=np.interp(p,pk,[0,.33,.5,.62,.79,.85,.875,.88,.875]);zk=[zc,zc*.965,zc*.84,0*zc+115,0*zc+95,0*zc+78,0*zc+52,(38+z1[:,:1]*0+z1)/2,z1-14];lowr=np.interp(Y[:,:1],[540,600],[0,1]);zk[:3]=[v*(1-lowr)+m*lowr for v,m in zip(zk[:3],(118,116,113))];pz=np.zeros_like(p)
+    pq=np.where(sg>0,np.interp(p,pk,[0,.33,.5,.62,.79,.85,.875,.88,.875]),np.interp(p,pk,[0,.33,.5,.64,.84,.92,.965,.985,.985]));zk=[zc,zc*.965,zc*.84,0*zc+115,0*zc+95,0*zc+78,0*zc+52,(38+z1[:,:1]*0+z1)/2,z1-14];lowr=np.interp(Y[:,:1],[540,600],[0,1]);zk[:3]=[v*(1-lowr)+m*lowr for v,m in zip(zk[:3],(118,116,113))];pz=np.zeros_like(p)
     for n in range(len(pk)-1): f=(p-pk[n])/(pk[n+1]-pk[n]);m=(f>=0)&(f<=1);pz=np.where(m,zk[n]*(1-f)+zk[n+1]*f,pz)
     X2[...,0]=X2[...,0]*(1-am)+pq*half*sg*am;X2[...,2]=X2[...,2]*(1-am)+pz*am;X2=np.stack([N.gaussian_filter(X2[...,i],(2,.8),mode='nearest') for i in range(3)],-1)
     w,hh=int(3072*Q),int(1536*Q);gx,gy=np.meshgrid(np.linspace(0,1,w)*(k.sum()-1),np.linspace(0,1,hh)*(len(ys)-1));px,py,pz=[N.map_coordinates(X2[...,i],[gy,gx],order=1) for i in range(3)]
@@ -102,7 +108,7 @@ def head_hair():
     na=np.abs(np.arctan2(-np.gradient(pz,axis=1),np.gradient(px,axis=1)))/D;side=np.clip((N.gaussian_filter(na,(6,6))-52)/3,0,1)*(pz<97)
     for sgn,a in((1,90),(-1,270)): im=skin_out(V[a],420);m=(side*(px*sgn>0))[...,None];C=take(im,O-sgn*pz,py);A=A*(1-m*C[...,3:]/255)+C*m
     tx=unpre(A);z1=np.where(px>0,np.interp(py,*LB[1]),np.interp(py,*LB[-1]));tx[...,3]*=np.clip((pz-z1+3)*.7,0,1);top=np.clip((ys[0]+26-py)/10,0,1)[...,None];tx=tx*(1-top)+np.dstack([np.broadcast_to(HAIR,(hh,w,3)),tx[...,3]])*top
-    return [back,part('Hair front',X2,bleed(tx),True,1.,(.90,.84,.80))]
+    return [back,part('Hair front',X2,outline(tx,X2,where=np.clip((py-300)/80,0,1)*np.clip((pz-z1-7)/3,0,1)),True,1.,(.90,.84,.80))]
 # the sculpted head, row by row: half width, front, widest depth, back (canvas pixels; measured on her front, 45 degree and profile paintings)
 HEAD=dict(y=[194,206,232,275,340,420,480,520,550,580,605,630,650,668,681,691],
  w=[14,58,104,146,176,183,184,183,179,169,155,134,108,76,42,5],
@@ -122,7 +128,7 @@ def face():
     l=np.interp(yy,[400,480,505,530,570,600],[336,336,334,344,354,364]);r=np.interp(yy,[400,480,500,515,540,570,600],[636,640,653,654,642,632,624]);l=np.where(yy>600,np.maximum(l,O-jaw+16),l);r=np.where(yy>600,np.minimum(r,O+jaw-16),r)
     d=np.minimum(np.minimum(xx-l,r-xx),np.minimum(yy-395,676-yy));feather=np.where((yy>480)&(yy<530),3.,14.);keep=np.clip(d/feather,0,1);SK=np.median(im[395:410,440:560,:3].reshape(-1,3),0);im[...,:3]=im[...,:3]*keep[...,None]+SK*(1-keep[...,None]);im[...,3]=255
     # cheeks: her blush, carried round the side softly
-    t=take(im,px+O,py);front=np.clip((pz-np.interp(py,HEAD['y'],HEAD['m']))/12,0,1)[...,None];t[...,:3]=t[...,:3]*front+SK*(1-front);t[...,3]=255;print('skin',SK);return part('Face',X,t,False,1.)
+    t=take(im,px+O,py);front=np.clip((pz-np.interp(py,HEAD['y'],HEAD['m']))/12,0,1)[...,None];t[...,:3]=t[...,:3]*front+SK*(1-front);t[...,3]=255;zj=np.interp(py,HEAD['y'],HEAD['m'])-32;b=((py>598)*np.clip((zj-pz)/4+.5,0,1))[...,None];t[...,:3]=t[...,:3]*(1-b)+np.array([241,193,168.])*b;print('skin',SK);return part('Face',X,t,False,1.)
 # ------------------------------------------------------------------ legs and bow (clothes, arms and hands: wear.py)
 def limb(name,views,mid,size,n=60,yy=None,dz=0,mask=False,infl=0,cxf=1.):
     """a leg: its middle line and width from the front, its depth from the side"""
