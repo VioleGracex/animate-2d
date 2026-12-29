@@ -5,12 +5,14 @@ Two things live here:
 - `src/` : Chibi Studio, a web app with a 3D chibi editor, 360 turntable and exports.
 - `painted/` : turns painted views of one character into a real 3D model (`.glb`) that wears the paint.
 
-The paintings and finished models are **not** in this repository. Without them `painted/` has nothing to build.
+**Continuing the work? Read [HANDOFF.md](HANDOFF.md) first.**
+
+Celesia's paintings and model are included, but she is **not** free to use: see [LICENSE-CELESIA.md](LICENSE-CELESIA.md).
 
 ## Set up
 1. Install Node 22+ and Python 3.12 with `pip install numpy scipy opencv-python pillow`.
 2. In this folder: `npm install`
-3. Unpack the art pack here, so that `painted/work/parts`, `painted/work/src` and `painted/work/target_00.png` exist.
+3. To see the finished model without building it (Git Bash): `mkdir -p public/_t/p && cp painted/celesia.glb painted/work/target_*.png public/_t/p/`
 
 ## Build the model (Git Bash)
 ```

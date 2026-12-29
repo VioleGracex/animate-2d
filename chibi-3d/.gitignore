@@ -1,6 +1,7 @@
 node_modules/
 dist/
 public/_t/
-painted/work/
-painted/*.glb
-review/
+painted/work/*.pkl
+painted/work/dbg.png
+painted/work/look/
+painted/work/turn/

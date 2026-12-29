@@ -120,6 +120,7 @@ The whole way from a drawing to a rig is `stand.py`, in eight steps: [standing_i
 - **Code and guides:** [MIT](LICENSE).
 - **Pip** (everything in `example/pip`): [CC0](example/pip/LICENSE.md), no credit needed.
 - **The meadow** (`example/meadow`): [MIT](LICENSE), like the code.
+- **Celesia** (character art and model in `chibi-3d`): all rights reserved, [not free to use](chibi-3d/LICENSE-CELESIA.md).
 - **The other characters in the demo** are from the game [Sunset Refugee Camp](https://violegrace.itch.io/ssrc), © Ouiki. They show what the skill can do and are not part of the free files.
 
 Pip's and the meadow's pictures were painted with an AI image generator from our prompts.
