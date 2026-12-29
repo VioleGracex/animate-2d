@@ -8,6 +8,7 @@ Read `README.md` for the set-up. Character art has its own terms: `LICENSE-CELES
 - "Nedo" is NeDO, the cloth solver that came with Humanoit Studio. Only its core is used (`painted/drape.py`).
 
 ## What changed in v4
+- Light game version `painted/celesia_light.glb`: 36,500 triangles, 4 materials, 5.8 MB, same skeleton (`painted/light.py`). The full one has 507,000 triangles and 44 MB.
 - Skeleton: the 41 bones of the female base, joints moved to her own arms and legs (`painted/rig.py`). Clothes, hair and shoes follow it.
 - Chin and jaw have their ink line all round, neck in shadow, no square patch under the ear.
 - Hair tips are cut cleanly with a drawn line, without black crumbs. Her right ear is hidden from the front, as painted.
@@ -19,10 +20,9 @@ Read `README.md` for the set-up. Character art has its own terms: `LICENSE-CELES
 
 ## Next tasks
 1. Owner's verdict on v4 and the base bodies.
-2. Lighter mesh for games: 507,000 triangles, 44 MB now.
+2. Test the light version in Unity (URP, glTFast): import, look, pose, humanoid avatar. **Not done yet**, only checked in three.js.
 3. Skirt bones, so it swings and stays over a raised thigh.
 4. Head: hair ends at the far sides are thin streaks, the side locks hang straight, her left ear still shows more from the front than painted.
-5. Try it in Unity (only tested in three.js so far).
 
 ## Known faults
 - Base bodies: a small knob behind the shoulder when the arm reaches straight forward. Faint rings on the lower legs.

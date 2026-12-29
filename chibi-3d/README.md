@@ -27,6 +27,8 @@ The jacket is settled on her body by [NeDO](https://github.com/Ni-zav/nedo-blend
 (GPL-3.0-or-later; `painted/drape.py`, the one file that calls it, has the same licence). Set `NEDO_HOME` to its folder.
 Without it the saved result `work/jacket_drape.npz` is used, or run `NODRAPE=nodrape bash go.sh wear`.
 
+Light game version: `python light.py` turns `celesia.glb` into `celesia_light.glb` (needs `npm install` first). Triangles kept per part: `PAINT` and `HAIR` in that file.
+
 Base bodies: `python base.py` (or `python base.py male`) writes `base/chibi_*.glb`.
 
 ## Look at it
