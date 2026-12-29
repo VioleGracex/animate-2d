@@ -1,6 +1,6 @@
 # Without a GIF: build the motion
 
-Only for breathing, blinking and small loose parts, or when no GIF can be made: otherwise [make_the_gif.md](make_the_gif.md) comes first.
+For breathing, blinking and small loose parts, or when there is nothing to look at: otherwise [make_the_gif.md](make_the_gif.md) comes first.
 
 Contents: how to think, what makes it alive, idle, battle idle, walk, run, actions, personality, loose parts.
 

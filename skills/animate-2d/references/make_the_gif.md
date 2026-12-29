@@ -1,13 +1,40 @@
-# Make the reference GIF first
+# The motion reference: look first, make a GIF only when needed
 
-Do not guess how a character moves. Guessed clips came back as "worms", "trash", "horrible"; a clip read from a GIF of **this** character did not. So: one GIF per clip per character, judged, shown to the person, and only after their yes the bones.
+Do not guess how a character moves. Guessed clips came back as "worms", "trash", "horrible"; a clip read from a moving reference did not. So every clip starts from something you can **look at**. That need not be a new GIF: generated GIFs cost quota (accounts run dry for hours), time and rounds of remaking.
 
 Learned from 440 GIFs for 13 chibi characters (Dec 2026): about 120 were rejected, a little over half of those by `gif_check.py`'s kind of test, the rest only by eye. Not proven yet: how well bones built from this batch match them.
 
-## Order of work
-1. List every clip of every character: free moves, weapon moves, enemy moves. The list is the plan and the review page.
+## 1. What is there already?
+Before spending anything, look through what the project has, newest and approved first:
+
+| Reference | Good for |
+|---|---|
+| an approved clip of the same character (bones or frames) | the same family: walk to run, one attack to the next, hurt to knocked down |
+| the same move of **another** character of similar build | weight, timing, order of parts. Change the acting: the shy one does not cheer like the loud one |
+| earlier GIFs, also rejected ones | a clip rejected for its drawing or a cut edge can still show perfect motion |
+| drawn frame sheets, key poses, videos, game captures, turnarounds made earlier | key poses and what the body looks like from that side |
+| a video or clip the person likes or has the right to use | timing and poses; never copy its character |
+
+Look at the candidate moving and as a sheet (`gif_check.py CLIP --sheet s.jpg`, `spine_play.py` for a rig) and answer three questions in writing: does it show **this** move, from **this** side, with a body that moves alike? Three times yes: use it. Two: use it and name what you must add yourself. Fewer: it is no reference.
+
+Then tell the person in two lines what you found and what you will use, for example: "Her swing and the mechanic's wrench hit are both approved; I'll take the timing from the wrench and the bat grip from her swing. No new GIF needed." They may also point to something you made before ("use the dance from the video"): review that first, with the same three questions, and say honestly if it does not fit.
+
+## 2. Is a new GIF worth it?
+Make one when **the person asks for it**, or when nothing fits **and** a GIF is likely to work:
+
+| Likely to work | Poor bet |
+|---|---|
+| one figure, one move, 1 to 3 seconds | several figures, long sequences, exact timing to music |
+| everyday or clear action: walk, wave, swing, fall | very small motion (breathing, blinking): recipes do it better |
+| the drawing already shows most of what moves | hands doing fine work, exact contact with things, many props |
+| | a clip the service has refused, or that failed three times with changed texts |
+
+For a poor bet choose another way: recipes ([without_a_gif.md](without_a_gif.md)), a sheet of 4 key poses painted once, or drawn frames ([drawn_frames.md](drawn_frames.md)). For many clips at once, first name the number and what each needs ("12 clips: 7 have a reference, 5 need a GIF"), make **one**, judge it, then the rest. If the person asked for GIFs of everything, do that, without arguing.
+
+## 3. Order of work
+1. List every clip: free moves, weapon moves, enemy moves, and beside each its reference: found, or GIF. The list is the plan and the review page.
 2. One character at a time, so a finished one can be reviewed while the next is made.
-3. For each GIF: `gif_check.py`, then your eyes on the sheet, then keep or remake with a **changed text**. The same text gives the same fault again. After three tries, change the picture or the idea.
+3. For each GIF: `gif_check.py`, then your eyes on the sheet, then keep or remake with a **changed text**. The same text gives the same fault again. After three tries change the picture, or the way. The person says yes to the reference before bones start.
 4. One page with all GIFs, play on hover only (hundreds at once choke the browser), OK / Redo / note for each, answers that can be copied.
 5. Rejected ones go to `rejected/`, never deleted: they are the examples for the next text.
 

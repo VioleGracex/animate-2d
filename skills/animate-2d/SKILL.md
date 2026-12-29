@@ -1,6 +1,6 @@
 ---
 name: animate-2d
-description: Plan, rig, animate and refine 2D characters and backgrounds with bones for Spine, Unity 2D bones or a web page. Characters chibi or normally built (idle, battle idle, walk, run, attack, hurt, down, cheer), with a reference GIF or without one; a full 360 turnaround that is really animated; looping animated backgrounds (wind, clouds, windmill, petals, parallax). Decides which body parts, hair and clothes must be separate pieces, reads the motion out of a GIF, compares rig and GIF side by side joint by joint, finds the cause of a fault, and makes the character feel alive. Use it whenever someone wants a drawing, a chibi or any 2D game character to move or to turn round (360, turnaround, rotate, all angles), wants a painted background or scene to move, in Spine, in Unity or on bones, asks what to cut into parts, says a clip looks stiff, floaty, robotic, dead or "not like the GIF", complains about a shoulder, wrist, hand, grip, knee, sleeve, collar, jacket, skirt or hair while it moves, or about a loop that jumps or pauses, even if they never say "Spine skill".
+description: Plan, rig, animate and refine 2D characters and backgrounds for Spine, Unity 2D bones or a web page. Characters chibi or normally built (idle, walk, run, attack, hurt, dance), from a reference or without one, as bones, or as drawn frames when bones do not suit the move; full 360 turnarounds; looping backgrounds (wind, clouds, petals, parallax). Decides which body parts, hair and clothes become separate pieces, reads motion out of a GIF, video or earlier clip, compares rig and reference, finds the cause of a fault and makes the character feel alive. Use it whenever someone wants a drawing, chibi or 2D game character to move or turn round, wants a painted scene to move, asks what to cut into parts, wants a sprite sheet or frame-by-frame clip, says a clip looks stiff, floaty, dead or "not like the GIF", complains about a shoulder, wrist, hand, knee, sleeve, collar, skirt or hair while it moves, or about a loop that jumps, even if they never say "Spine".
 ---
 
 # Animate 2D
@@ -15,28 +15,30 @@ Goal: a character that looks like the approved drawing in every frame and feels 
 
 **A standing character that breathes and blinks** (the base for design, size and face, **not** a box of parts for the other moves): follow [references/standing_idle.md](references/standing_idle.md) line by line. One command, `scripts/stand.py`, writes the painter prompts, cuts, places joints, rigs, animates and checks; it says after each step what is next and stops when something is wrong. Do not write your own builder for it: every rule in there was paid for with a rejected version.
 
-**Anything else:** the routes below. Six habits decide the quality, whoever does the work:
+**Anything else:** the routes below. Seven habits decide the quality, whoever does the work:
 1. **The approved picture is the judge.** Put the same crop of picture and rig side by side at 3x. If they differ, the rig is wrong.
 2. **Write down what you see before you decide.** "Left shoulder: two lines, 6 px apart" is a finding. "Looks good" is not.
 3. **Passing numbers prove nothing about beauty.** In the last test four of four rigs passed and three had a fault anyone would see.
 4. **Fix the cause, one thing at a time.** Wrong painting: paint again. Wrong place: move the number. Never hide it with layer order, blur or less movement.
 5. **Every kind of move gets its own painted parts.** Walk, run, battle stance, attack, crouch, jump, sit: each is painted for its own pose. Idle legs bent into a walk do not fit, and everyone sees it. Do not save pictures here: quality comes before cost. Table and prompts: "A part set for every move" in [references/parts.md](references/parts.md).
-6. **Do not invent motion: GIF first.** For every clip that is more than breathing, make a reference GIF of this character, judge it, show it, and start the bones after the person's yes: [references/make_the_gif.md](references/make_the_gif.md).
+6. **Do not invent motion, look at a reference.** First at what is there: approved clips, the same move of another character, earlier GIFs, frame sheets, videos. A new GIF only when nothing fits and it will probably work, or when the person asks for one: it costs quota. The person agrees to the reference before the bones start. [references/make_the_gif.md](references/make_the_gif.md)
+7. **Bones are not the only way.** When a move is really a row of new drawings (the body turns in depth, limbs cross and point at the viewer) or two bone versions were rejected, offer drawn frames for that clip and let the person choose: [references/drawn_frames.md](references/drawn_frames.md).
 
 ## Pick the route
 
 | You have | Do |
 |---|---|
 | Character picture and a GIF of the move | Steps 1 to 6; motion from [references/match_a_gif.md](references/match_a_gif.md) |
-| Character picture, no GIF, and a GIF can be made | first [references/make_the_gif.md](references/make_the_gif.md), then the row above |
-| Character picture, no way to make a GIF | Steps 1 to 6; motion from [references/without_a_gif.md](references/without_a_gif.md) |
+| Character picture, no GIF of this move | [references/make_the_gif.md](references/make_the_gif.md): something made earlier may do, or a GIF is worth making; then the row above |
+| Nothing to look at and no GIF possible, or only breathing | Steps 1 to 6; motion from [references/without_a_gif.md](references/without_a_gif.md) |
+| A move that is hard on bones, or a wish for frame-by-frame, sprite sheet, cartoon snap | [references/drawn_frames.md](references/drawn_frames.md), `scripts/frames.py` |
 | A rig that moves badly | Step 5 first, then [references/faults.md](references/faults.md) |
 | A character that must turn round, or be seen from all sides | [references/turn_360.md](references/turn_360.md), `scripts/turn.py` |
 | A background, a scene, a menu picture that should live | [references/backgrounds.md](references/backgrounds.md), `scripts/scene.py` |
 | A finished rig that must go to Unity or another program | [references/other_tools.md](references/other_tools.md) |
 | Only the question "what do I separate?" | [references/parts.md](references/parts.md), answer with a filled part list; standing characters: the outfit table in [standing_idle.md](references/standing_idle.md) |
 
-Only for breathing and blinking are the recipes enough; every other move gets its GIF first. A generated GIF is a guide for **motion**, never for drawing: it is small, drifts off-model and often pauses or jumps at its loop.
+Only for breathing and blinking are the recipes enough; every other move needs something moving to look at. A generated GIF is a guide for **motion**, never for drawing: it is small, drifts off-model and often pauses or jumps at its loop.
 
 ## Steps
 
@@ -71,7 +73,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | They say | Look at first |
 |---|---|
 | "the legs do not fit", bent like rubber, trousers bulge, a standing man who slides | parts painted for another pose. Do not tune the bones: paint a set for this move ([parts.md](references/parts.md)) |
-| "stop guessing", hands like worms, the dance is horrible | invented motion: make the reference GIF first ([make_the_gif.md](references/make_the_gif.md)) |
+| "stop guessing", hands like worms, the dance is horrible | invented motion: find a reference, or make one ([make_the_gif.md](references/make_the_gif.md)) |
 | stiff, robotic | one piece that should be several; joints that never straighten; everything turning on the same frame |
 | "can hands rotate like that?", hand back to front | the hanging hand turned with the arm: needs another drawing ([hands.md](references/hands.md)) |
 | broken wrist, twisted arm | bend between forearm and hand on the fast frames ([anatomy.md](references/anatomy.md)) |
@@ -101,6 +103,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 |---|---|
 | `stand.py` | standing rig with idle, from picture to Spine file, in eight checked steps (`stand_build.py`, `stand_lib.py` belong to it) |
 | `gif_check.py` | is a generated GIF usable: cut edges, a figure that grows, longer legs, floor shadow; sheet of ten frames per clip; cuts a clip to its best loop |
+| `frames.py` | painted sheets of drawn frames to a clip: splits the figures, one ground line, hold times; PNGs, sprite sheet, GIF, check picture |
 | `clip_frames.py` | GIF, WebP or MP4 to measuring frames; finds repeated frames, loop jumps and pauses, and the true cycle inside the clip |
 | `compare_clip.py` | same camera, same step of the move; outline score, travel per body band, zoomed pairs, rhythm round the loop |
 | `turn.py` | 360 turn from 16 painted views of the body and 16 of the head (`turn_head.py`): loop, one turn each way, an idle per view; `look` and `check` belong to it. Prove the result with the skill `verify-turn-360` |

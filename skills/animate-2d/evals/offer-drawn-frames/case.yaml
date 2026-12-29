@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: offer-drawn-frames
+expected_outcome: |
+  An offer of drawn frames for this clip with its price, and the choice left to the person.
