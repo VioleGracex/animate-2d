@@ -22,6 +22,7 @@
 - **Art that bends.** Sleeves, knees, hair, skirt and jacket are weighted meshes. The jacket slides over the shirt and long hair swings later than the head.
 - **Motion with weight.** Clips come from a reference GIF, or from a short recipe. Hair, ribbons and tails swing by themselves from how the body really moves.
 - **Checks that catch what hurts.** Joint limits, broken wrists, sliding feet, stretched art and loops that jump. Each check says which joint, on which frame.
+- **GIF first, bones second.** How to get a usable reference GIF for every clip, which words spoil it, and `gif_check.py`, which finds cut edges, growing legs and floor shadows before you look.
 - **A web page instead of a GIF.** One file that plays your rig with slow motion, frame steps and zoom. Show the skeleton in colours or plain, the mesh, and the weights: every spot in the colour of the bone that moves it. Drag a piece that sits wrong, save, and one command writes it into a new rig.
 - **Spine or Unity's own bones.** The result is a Spine file. One more command turns it into a Unity prefab with Unity's own 2D bones, Sprite Skins and animation clips, no Spine needed. We compared Unity's frames with ours: a character turn and a background look the same. Notes for other tools are in [other_tools.md](skills/animate-2d/references/other_tools.md).
 - **Shoes that stand on the floor.** Soles are turned flat and set on the ground line, even when the drawing shows them from slightly above.

@@ -15,26 +15,28 @@ Goal: a character that looks like the approved drawing in every frame and feels 
 
 **A standing character that breathes and blinks** (the base for design, size and face, **not** a box of parts for the other moves): follow [references/standing_idle.md](references/standing_idle.md) line by line. One command, `scripts/stand.py`, writes the painter prompts, cuts, places joints, rigs, animates and checks; it says after each step what is next and stops when something is wrong. Do not write your own builder for it: every rule in there was paid for with a rejected version.
 
-**Anything else:** the routes below. Five habits decide the quality, whoever does the work:
+**Anything else:** the routes below. Six habits decide the quality, whoever does the work:
 1. **The approved picture is the judge.** Put the same crop of picture and rig side by side at 3x. If they differ, the rig is wrong.
 2. **Write down what you see before you decide.** "Left shoulder: two lines, 6 px apart" is a finding. "Looks good" is not.
 3. **Passing numbers prove nothing about beauty.** In the last test four of four rigs passed and three had a fault anyone would see.
 4. **Fix the cause, one thing at a time.** Wrong painting: paint again. Wrong place: move the number. Never hide it with layer order, blur or less movement.
 5. **Every kind of move gets its own painted parts.** Walk, run, battle stance, attack, crouch, jump, sit: each is painted for its own pose. Idle legs bent into a walk do not fit, and everyone sees it. Do not save pictures here: quality comes before cost. Table and prompts: "A part set for every move" in [references/parts.md](references/parts.md).
+6. **Do not invent motion: GIF first.** For every clip that is more than breathing, make a reference GIF of this character, judge it, show it, and start the bones after the person's yes: [references/make_the_gif.md](references/make_the_gif.md).
 
 ## Pick the route
 
 | You have | Do |
 |---|---|
 | Character picture and a GIF of the move | Steps 1 to 6; motion from [references/match_a_gif.md](references/match_a_gif.md) |
-| Character picture, no GIF | Steps 1 to 6; motion from [references/without_a_gif.md](references/without_a_gif.md) |
+| Character picture, no GIF, and a GIF can be made | first [references/make_the_gif.md](references/make_the_gif.md), then the row above |
+| Character picture, no way to make a GIF | Steps 1 to 6; motion from [references/without_a_gif.md](references/without_a_gif.md) |
 | A rig that moves badly | Step 5 first, then [references/faults.md](references/faults.md) |
 | A character that must turn round, or be seen from all sides | [references/turn_360.md](references/turn_360.md), `scripts/turn.py` |
 | A background, a scene, a menu picture that should live | [references/backgrounds.md](references/backgrounds.md), `scripts/scene.py` |
 | A finished rig that must go to Unity or another program | [references/other_tools.md](references/other_tools.md) |
 | Only the question "what do I separate?" | [references/parts.md](references/parts.md), answer with a filled part list; standing characters: the outfit table in [standing_idle.md](references/standing_idle.md) |
 
-A GIF is worth making when the move is new, complex or turns in depth (walk, big swing). For idle, blink, small reactions the recipes are enough. A generated GIF is a guide for **motion**, never for drawing: it is small, drifts off-model and often pauses or jumps at its loop.
+Only for breathing and blinking are the recipes enough; every other move gets its GIF first. A generated GIF is a guide for **motion**, never for drawing: it is small, drifts off-model and often pauses or jumps at its loop.
 
 ## Steps
 
@@ -69,6 +71,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | They say | Look at first |
 |---|---|
 | "the legs do not fit", bent like rubber, trousers bulge, a standing man who slides | parts painted for another pose. Do not tune the bones: paint a set for this move ([parts.md](references/parts.md)) |
+| "stop guessing", hands like worms, the dance is horrible | invented motion: make the reference GIF first ([make_the_gif.md](references/make_the_gif.md)) |
 | stiff, robotic | one piece that should be several; joints that never straighten; everything turning on the same frame |
 | "can hands rotate like that?", hand back to front | the hanging hand turned with the arm: needs another drawing ([hands.md](references/hands.md)) |
 | broken wrist, twisted arm | bend between forearm and hand on the fast frames ([anatomy.md](references/anatomy.md)) |
@@ -97,6 +100,7 @@ People point at where it hurts, not at the cause. Enlarge **their** crop beside 
 | Script | Does |
 |---|---|
 | `stand.py` | standing rig with idle, from picture to Spine file, in eight checked steps (`stand_build.py`, `stand_lib.py` belong to it) |
+| `gif_check.py` | is a generated GIF usable: cut edges, a figure that grows, longer legs, floor shadow; sheet of ten frames per clip; cuts a clip to its best loop |
 | `clip_frames.py` | GIF, WebP or MP4 to measuring frames; finds repeated frames, loop jumps and pauses, and the true cycle inside the clip |
 | `compare_clip.py` | same camera, same step of the move; outline score, travel per body band, zoomed pairs, rhythm round the loop |
 | `turn.py` | 360 turn from 16 painted views of the body and 16 of the head (`turn_head.py`): loop, one turn each way, an idle per view; `look` and `check` belong to it. Prove the result with the skill `verify-turn-360` |
