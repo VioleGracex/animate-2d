@@ -62,7 +62,6 @@ def paint(X,ys,V,E,size,span=9.,inset=5.,yspan=None,vweight=None,sharp=1.,direct
     A/=np.maximum(T,1e-30)[...,None];al=A[...,3:];rgb=np.where(al>8,A[...,:3]/np.maximum(al/255,.03),0);return np.dstack([rgb.clip(0,255),al[...,0]])
 def bleed(t):
     m=t[...,3]>140;i=N.distance_transform_edt(~m,return_distances=False,return_indices=True);o=t.copy();o[...,:3]=t[i[0],i[1],:3];return o
-def skinfill(t):       # gaps between fingers take skin, not ink: a closed hand with drawn finger lines
     o=bleed(t);v=t[...,:3].max(-1);gap=t[...,3]<150;h=int(len(t)*.76);near=N.binary_dilation(gap,iterations=max(3,int(34*Q)));dark=N.binary_dilation((v<215)&near,iterations=2);dark[:h]=False;gap|=dark;src=(~gap)&(t[...,3]>200);i=N.distance_transform_edt(~src,return_distances=False,return_indices=True);o[gap,:3]=o[i[0][gap],i[1][gap],:3];o[...,3]=255;return o
 def solid(t): o=bleed(t);o[...,3]=255;return o
 def part(name,X,tex,mask=False,ink=1.,inner=None): return dict(name=name,X=X,tex=tex.clip(0,255).astype(np.uint8),mask=mask,ink=ink,inner=inner)
@@ -124,31 +123,22 @@ def face():
     d=np.minimum(np.minimum(xx-l,r-xx),np.minimum(yy-395,676-yy));feather=np.where((yy>480)&(yy<530),3.,14.);keep=np.clip(d/feather,0,1);SK=np.median(im[395:410,440:560,:3].reshape(-1,3),0);im[...,:3]=im[...,:3]*keep[...,None]+SK*(1-keep[...,None]);im[...,3]=255
     # cheeks: her blush, carried round the side softly
     t=take(im,px+O,py);front=np.clip((pz-np.interp(py,HEAD['y'],HEAD['m']))/12,0,1)[...,None];t[...,:3]=t[...,:3]*front+SK*(1-front);t[...,3]=255;print('skin',SK);return part('Face',X,t,False,1.)
-# ------------------------------------------------------------------ body
-def body():
-    V={i*22.5:P(i,'body') for i in(0,2,4,12,14)};bk={i*22.5:P(i,'body') for i in range(16)};E={a:edges(v,9,3) for a,v in bk.items() if v is not None}
-    y0=min(E[a][0] for a in V);y1=int(np.median([e[1] for e in E.values()]));waist=1010;out=[]
-    ys=rows(max(y0+2,694),waist+14,46,.05);e={a:E[a] for a in E if E[a][0]<700};X=points(ring(e,ys,3,.05),ys);X[...,2]-=np.clip(X[...,2]/60,0,1)*13*np.interp(ys,[715,770,940,1000],[0,1,1,0])[:,None];t=paint(X,ys,{a:V[a] for a in V if E[a][0]<720},E,(1536,900),span=6,inset=6);n=int(len(t)*.03);t[:n]=t[n];t[:3,:,:3]=(232,172,146);out.append(part('Shirt',X,solid(t),False,1.))
-    E={a:(lambda q:(q[0],q[1],np.where(np.arange(len(q[2]))+q[0]>waist+40,envelope(q,50,14,40)[2],q[2]),np.where(np.arange(len(q[3]))+q[0]>waist+40,envelope(q,50,14,40)[3],q[3])))(e) for a,e in E.items()};y1=max(e[1] for e in E.values());ys=rows(waist,y1,40,0);X=points(ring(E,ys,3,.05),ys);VV={i*22.5:P(i,'body') for i in range(0,16,2)};t=paint(X,ys,VV,E,(3072,900),span=2.5,inset=3);out.append(part('Skirt',X,bleed(t),True,1.,(.42,.42,.46)));return out
-def jacket():
-    V={i*22.5:P(i,'jacket') for i in range(0,16,2)};A={i*22.5:P(i,'jacket') for i in range(16)};E={a:edges(v,9,4) for a,v in A.items()};y0=min(e[0] for e in E.values());y1=max(e[1] for e in E.values());ys=rows(y0+2,y1,64,.1);sk={i*22.5:P(i,'body') for i in range(16)};sk={a:edges(v,9,4) for a,v in sk.items() if v is not None};R=np.maximum(ring(E,ys,3,.05)+5,np.where((ys>1000)[:,None],ring({a:e for a,e in sk.items()},np.maximum(ys,1012),3,.05)+9,0));R=N.gaussian_filter1d(R,2,axis=0,mode='nearest');X=points(R,ys);E={a:(e[0],e[1],np.r_[e[2][:-30],np.full(30,e[2][-31])],np.r_[e[3][:-30],np.full(30,e[3][-31])]) for a,e in E.items()};fr=lambda a,y,na:np.where(a==0,np.where(np.abs(na)<42,1e4,1.),np.where((a in(45,315))&(np.abs(na)<60),1.,1.));t=paint(X,ys,V,E,(3584,1280),span=3,inset=2,vweight=fr);return part('Jacket',X,bleed(t),True,1.,(.55,.6,.66))
+# ------------------------------------------------------------------ legs and bow (clothes, arms and hands: wear.py)
 def limb(name,views,mid,size,n=60,yy=None,dz=0,mask=False,infl=0,cxf=1.):
-    """an arm or a leg: its middle line and width from the front, its depth from the side"""
+    """a leg: its middle line and width from the front, its depth from the side"""
     V={a:v for a,v in views.items() if v is not None};E={a:edges(v,7,3) for a,v in V.items()};f=E[0];y0,y1=yy or (f[0],f[1]);t=np.linspace(0,1,n);ys=y0+(y1-y0)*t
     g=lambda e:[np.interp(t,np.linspace(0,1,len(e[2])),e[k]) for k in(2,3)];fl,fr=g(f);bl,br=g(E[180]);hw=((fr-fl)+(br-bl))/4+infl;cx=((fl+fr)/2-O-((bl+br)/2-O))/2 if name[:3]=='Leg' else (fl+fr)/2-O
     side=90 if 90 in E else 270;sl,sr=g(E[side]);hd=(sr-sl)/2+infl;c=(sl+sr)/2-O;cz=(-c if side==90 else c)+dz
     k=np.ones(n);k[0]=.55;k[-1]=.5;k[1]=.85;k[-2]=.88
-    X=np.stack([cx[:,None]*cxf+(hw*k)[:,None]*DIR[None,:,0],np.repeat(ys[:,None],len(TH),1),cz[:,None]+(hd*k)[:,None]*DIR[None,:,1]],-1);tx=paint(X,ys,V,E,size,span=3,inset=5,yspan=(y0,y1));return part(name,X,skinfill(tx) if name[0]=='A' else solid(tx),False,1.)
+    X=np.stack([cx[:,None]*cxf+(hw*k)[:,None]*DIR[None,:,0],np.repeat(ys[:,None],len(TH),1),cz[:,None]+(hd*k)[:,None]*DIR[None,:,1]],-1);tx=paint(X,ys,V,E,size,span=3,inset=5,yspan=(y0,y1));return part(name,X,solid(tx),False,1.)
 def limbs(which):
-    if which=='al': return limb('Arm left',{0:P(0,'arm_l_mid'),90:P(4,'arm_l_near'),180:P(8,'arm_l_near')},0,(1024,1024),mask=True)
-    if which=='ar': return limb('Arm right',{0:P(0,'arm_r_mid'),180:P(8,'arm_r_near'),270:P(12,'arm_r_near')},0,(1024,1024),mask=True)
     if which=='ll': return limb('Leg left',{0:P(0,'leg_l'),90:P(4,'leg_l'),180:P(8,'leg_l'),270:P(12,'leg_l_far')},0,(1024,1024),yy=None)
     return limb('Leg right',{0:P(0,'leg_r'),90:P(4,'leg_r_far'),180:P(8,'leg_r'),270:P(12,'leg_r')},0,(1024,1024))
 def bow():
     a=P(0,'bow');m=a[...,3]>128;y,x=np.where(m);b=(x.min()-3,x.max()+4,y.min()-3,y.max()+4);c=a[b[2]:b[3],b[0]:b[1]];d=np.sqrt(N.distance_transform_edt(c[...,3]>128));return dict(name='Bow',box=[float(v) for v in b],tex=bleed(c),depth=d)
-def run(q): return {'hair':head_hair,'face':face,'body':body,'jacket':jacket,'bow':bow}[q]() if q in('hair','face','body','jacket','bow') else limbs(q)
+def run(q): return {'hair':head_hair,'face':face,'bow':bow}[q]() if q in('hair','face','bow') else limbs(q)
 if __name__=='__main__':
     import pickle
-    want=sys.argv[1:] or ['hair','face','body','jacket','al','ar','ll','lr','bow'];cv2.setNumThreads(2)
+    want=sys.argv[1:] or ['hair','face','ll','lr','bow'];cv2.setNumThreads(2)
     with Pool(min(4,len(want))) as p:
         for q,r in zip(want,p.imap(run,want)): pickle.dump(r,open(f'work/{q}.pkl','wb'));print(q,'ok',flush=True)

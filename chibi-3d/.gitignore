@@ -5,3 +5,4 @@ painted/work/*.pkl
 painted/work/dbg.png
 painted/work/look/
 painted/work/turn/
+painted/work/base_*.npz
