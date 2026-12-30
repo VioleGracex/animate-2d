@@ -67,6 +67,16 @@ Lean 8 to 15 degrees, both feet off the ground twice per cycle, foot down about 
 - **Cheer:** crouch, jump with arms up (`over`), land with knee give, tiny second hop.
 - Weight: heavy weapon = longer wind-up, body moves before it, big drag after. Light = short everything.
 
+**For a game, the attack must also answer the button** (start values, tune in play):
+- **Agree on four numbers first:** idle pose, hit pose, time of the hit, time from which the player may move again.
+- **The first frame after the button already looks different.** Jump into the wind-up, then hold it; do not ease slowly into it.
+- **The hit lands early:** in the first third or quarter of the clip, a light attack in the first fifth. The rest is follow-through, and because it is on screen longest it decides how the attack feels.
+- **Do not hurry back to the idle.** Show what was just done, return on another path than the way in, and look ready to move from the cancel point on.
+- **Judge the hit pose as a black silhouette at real game size.** Arm or weapon lost inside the body: change the pose. Twist the chest, avoid left-right symmetry, go further than feels right.
+- **The first hurt frame is held by the engine's stop,** so make it extreme and unlike the idle.
+
+Ideas from [sakurai-skill](https://github.com/kociden/sakurai-skill) (CC-BY-4.0, kociden: notes on Masahiro Sakurai's videos), in our own words.
+
 **Wrists:** the weapon may turn only as far as the forearms turn with it, so in a swing the hands travel down and across the belly ([anatomy.md](anatomy.md)); `assets/swing.json` shows such a path, 27 degrees at most.
 
 **A full swing needs a second pair of arms**. From ready to hit the weapon turns 110 to 130 degrees, one painted wrist takes about 40. So:

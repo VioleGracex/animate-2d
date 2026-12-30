@@ -66,6 +66,9 @@ Find the row, but confirm the cause (part alone, tinted layers) before changing 
 | Stutter | frame count and key steps do not divide | frames x whole number = key steps |
 | Hit has no force | same speed in and out; no wind-up | strike `in`, then hold |
 | Floaty | drops as slow as it rises, no settle | drop faster, add the settle |
+| Attack feels late or heavy to control | slow ease into the wind-up; no point where the player may move again | jump into the wind-up; set a cancel point during the return |
+| Jump in size or outline when a drawing is swapped | the two drawings differ in scale, pivot or ground line | compare the frames on both sides of every swap, also the one back to the idle; never fade two whole limbs, it doubles the outline |
+| Weapon or hair cut off at the picture edge | canvas measured on the idle | measure the highest reach with the largest weapon |
 
 ## Drawing
 | See | Cause | Fix |
